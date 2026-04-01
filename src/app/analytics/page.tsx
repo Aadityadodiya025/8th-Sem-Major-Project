@@ -1,375 +1,221 @@
 'use client';
 
-
-
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-  BarChart3,
-  TrendingUp,
-  Brain,
-  Clock,
-  Target,
-  Sparkles,
-  BookOpen,
-  Zap,
-  Award,
-  ArrowUpRight,
-  ArrowDownRight,
-  CheckCircle,
-  ChevronRight,
-  Flame,
-  Layers,
-  FileText,
+  BarChart3, TrendingUp, Brain, Target, BookOpen,
+  Sparkles, ArrowRight, CheckCircle2, GitBranch, Zap,
 } from 'lucide-react';
-import Navbar from '@/components/layout/Navbar';
-import Sidebar from '@/components/layout/Sidebar';
-import { useAnimatedCounter } from '@/hooks/useAnimatedCounter';
-import { mockConcepts, mockStats, mockLearningPath, CATEGORIES } from '@/lib/mock-data';
+import { mockConcepts, mockWeakTopics, CATEGORIES } from '@/lib/mock-data';
 import { getCategoryColor, getMasteryLevel } from '@/lib/utils';
+import { useAnimatedCounter } from '@/hooks/useAnimatedCounter';
 
-// ===== METRIC CARD =====
-function MetricCard({ icon: Icon, label, value, change, changeType, color, delay, suffix = '' }: {
-  icon: React.ElementType; label: string; value: number; change: string; changeType: 'up' | 'down';
-  color: string; delay: number; suffix?: string;
-}) {
-  const { count } = useAnimatedCounter(value, 1500);
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay }}
-      className="glass p-5 group card-hover"
-      style={{ borderRadius: 'var(--radius-xl)' }}
-    >
-      <div className="flex items-center justify-between mb-3">
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${color}15`, border: `1px solid ${color}25` }}>
-          <Icon size={18} style={{ color }} />
-        </div>
-        <div className={`flex items-center gap-1 text-xs font-medium ${changeType === 'up' ? 'text-emerald-400' : 'text-red-400'}`}>
-          {changeType === 'up' ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
-          {change}
-        </div>
-      </div>
-      <div className="text-2xl font-bold text-white">{count}{suffix}</div>
-      <div className="text-sm text-slate-400">{label}</div>
-    </motion.div>
-  );
-}
-
-// ===== CIRCULAR PROGRESS =====
 function CircularProgress({ value, size = 100, strokeWidth = 8, color, label }: {
   value: number; size?: number; strokeWidth?: number; color: string; label: string;
 }) {
   const radius = (size - strokeWidth) / 2;
-  const circumference = radius * 2 * Math.PI;
+  const circumference = 2 * Math.PI * radius;
   const offset = circumference - (value / 100) * circumference;
-
   return (
-    <div className="flex flex-col items-center">
+    <div className="flex flex-col items-center gap-2">
       <div className="relative" style={{ width: size, height: size }}>
-        <svg width={size} height={size} className="-rotate-90">
-          <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth={strokeWidth} />
+        <svg width={size} height={size} className="transform -rotate-90">
+          <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth={strokeWidth} />
           <motion.circle
-            cx={size / 2}
-            cy={size / 2}
-            r={radius}
-            fill="none"
-            stroke={color}
-            strokeWidth={strokeWidth}
-            strokeLinecap="round"
+            cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={color}
+            strokeWidth={strokeWidth} strokeLinecap="round"
+            initial={{ strokeDashoffset: circumference }} animate={{ strokeDashoffset: offset }}
+            transition={{ duration: 1.2, ease: 'easeOut', delay: 0.3 }}
             strokeDasharray={circumference}
-            initial={{ strokeDashoffset: circumference }}
-            animate={{ strokeDashoffset: offset }}
-            transition={{ duration: 1.5, ease: 'easeOut' }}
-            style={{ filter: `drop-shadow(0 0 6px ${color}50)` }}
+            style={{ filter: `drop-shadow(0 0 6px ${color}60)` }}
           />
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-lg font-bold text-white">{value}%</span>
+          <span className="text-xl font-black text-white">{value}%</span>
         </div>
       </div>
-      <span className="text-xs text-slate-400 mt-2">{label}</span>
+      <span className="text-xs text-slate-400 font-medium">{label}</span>
     </div>
   );
 }
 
-// ===== MASTERY GRID =====
-function MasteryGrid() {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.4 }}
-      className="glass p-5"
-      style={{ borderRadius: 'var(--radius-xl)' }}
-    >
-      <div className="flex items-center gap-2 mb-4">
-        <Target size={18} className="text-cyan-400" />
-        <h3 className="text-base font-semibold text-white">Concept Mastery</h3>
-      </div>
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-        {mockConcepts.slice(0, 12).map((concept, i) => {
-          const { label: level, color } = getMasteryLevel(concept.mastery);
-          return (
-            <motion.div
-              key={concept.id}
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.5 + i * 0.04 }}
-              className="glass-subtle p-3 text-center cursor-pointer hover:bg-white/5 transition-all group"
-              style={{ borderRadius: 'var(--radius-md)' }}
-            >
-              <div
-                className="w-8 h-8 rounded-lg mx-auto mb-2 flex items-center justify-center"
-                style={{ background: `${color}15`, border: `1px solid ${color}30` }}
-              >
-                <span className="text-xs font-bold" style={{ color }}>{concept.mastery}</span>
-              </div>
-              <p className="text-xs font-medium text-slate-300 truncate group-hover:text-white transition-colors">{concept.name}</p>
-              <p className="text-xs mt-0.5" style={{ color }}>{level}</p>
-            </motion.div>
-          );
-        })}
-      </div>
-    </motion.div>
-  );
-}
-
-// ===== BAR CHART (CSS) =====
-function BarChart() {
-  const data = [
-    { label: 'Mon', value: 65 },
-    { label: 'Tue', value: 80 },
-    { label: 'Wed', value: 45 },
-    { label: 'Thu', value: 90 },
-    { label: 'Fri', value: 70 },
-    { label: 'Sat', value: 55 },
-    { label: 'Sun', value: 85 },
-  ];
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.3 }}
-      className="glass p-5"
-      style={{ borderRadius: 'var(--radius-xl)' }}
-    >
-      <div className="flex items-center justify-between mb-5">
-        <div className="flex items-center gap-2">
-          <BarChart3 size={18} className="text-violet-400" />
-          <h3 className="text-base font-semibold text-white">Weekly Activity</h3>
-        </div>
-        <span className="text-xs text-emerald-400 flex items-center gap-1">
-          <TrendingUp size={12} /> +23%
-        </span>
-      </div>
-      <div className="flex items-end justify-between gap-2 h-40">
-        {data.map((d, i) => (
-          <div key={i} className="flex-1 flex flex-col items-center gap-2">
-            <motion.div
-              className="w-full rounded-lg"
-              style={{
-                background: d.value >= 80 ? 'var(--gradient-primary)' : d.value >= 60 ? 'rgba(139,92,246,0.3)' : 'rgba(139,92,246,0.15)',
-                minHeight: '4px',
-              }}
-              initial={{ height: 0 }}
-              animate={{ height: `${d.value}%` }}
-              transition={{ duration: 0.8, delay: 0.5 + i * 0.08, ease: 'easeOut' }}
-            />
-            <span className="text-xs text-slate-500">{d.label}</span>
-          </div>
-        ))}
-      </div>
-    </motion.div>
-  );
-}
-
-// ===== LEARNING PATH =====
-function LearningPath() {
-  const statusStyles = {
-    completed: { bg: 'rgba(16,185,129,0.12)', color: '#10b981', icon: CheckCircle },
-    'in-progress': { bg: 'rgba(139,92,246,0.12)', color: '#8b5cf6', icon: Zap },
-    upcoming: { bg: 'rgba(245,158,11,0.12)', color: '#f59e0b', icon: Clock },
-    locked: { bg: 'rgba(255,255,255,0.03)', color: '#475569', icon: Target },
-  };
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.5 }}
-      className="glass p-5"
-      style={{ borderRadius: 'var(--radius-xl)' }}
-    >
-      <div className="flex items-center gap-2 mb-4">
-        <BookOpen size={18} className="text-emerald-400" />
-        <h3 className="text-base font-semibold text-white">Recommended Learning Path</h3>
-      </div>
-      <div className="space-y-1">
-        {mockLearningPath.map((step, i) => {
-          const style = statusStyles[step.status];
-          const Icon = style.icon;
-          return (
-            <motion.div
-              key={step.id}
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.6 + i * 0.08 }}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/3 transition-all group cursor-pointer"
-            >
-              <div className="flex flex-col items-center">
-                <div
-                  className="w-8 h-8 rounded-lg flex items-center justify-center"
-                  style={{ background: style.bg }}
-                >
-                  <Icon size={14} style={{ color: style.color }} />
-                </div>
-                {i < mockLearningPath.length - 1 && (
-                  <div className="w-px h-4 mt-1" style={{ background: 'rgba(255,255,255,0.05)' }} />
-                )}
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center justify-between">
-                  <span className={`text-sm font-medium ${step.status === 'locked' ? 'text-slate-600' : 'text-slate-300'}`}>
-                    {step.name}
-                  </span>
-                  <span className="text-xs" style={{ color: style.color }}>
-                    {step.mastery}%
-                  </span>
-                </div>
-                <div className="h-1 rounded-full mt-1.5" style={{ background: 'rgba(255,255,255,0.05)' }}>
-                  <div className="h-full rounded-full transition-all" style={{ width: `${step.mastery}%`, background: style.color }} />
-                </div>
-              </div>
-              <ChevronRight size={14} className="text-slate-600 group-hover:text-slate-400 transition-colors" />
-            </motion.div>
-          );
-        })}
-      </div>
-    </motion.div>
-  );
-}
-
-// ===== CATEGORY BREAKDOWN =====
-function CategoryBreakdown() {
-  const categories = Object.entries(CATEGORIES).map(([key, val]) => {
-    const conceptsInCat = mockConcepts.filter(c => c.category === key);
-    const avgMastery = conceptsInCat.length > 0
-      ? Math.round(conceptsInCat.reduce((s, c) => s + c.mastery, 0) / conceptsInCat.length)
-      : 0;
-    return { key, ...val, count: conceptsInCat.length, avgMastery };
-  });
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.35 }}
-      className="glass p-5"
-      style={{ borderRadius: 'var(--radius-xl)' }}
-    >
-      <div className="flex items-center gap-2 mb-4">
-        <Award size={18} className="text-amber-400" />
-        <h3 className="text-base font-semibold text-white">Category Breakdown</h3>
-      </div>
-      <div className="space-y-3">
-        {categories.filter(c => c.count > 0).map((cat, i) => (
-          <motion.div
-            key={cat.key}
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.5 + i * 0.08 }}
-            className="flex items-center gap-3"
-          >
-            <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: cat.color, boxShadow: `0 0 8px ${cat.color}40` }} />
-            <span className="text-sm text-slate-300 flex-1">{cat.label}</span>
-            <span className="text-xs text-slate-500">{cat.count} concepts</span>
-            <div className="w-20 h-1.5 rounded-full" style={{ background: 'rgba(255,255,255,0.05)' }}>
-              <div className="h-full rounded-full" style={{ width: `${cat.avgMastery}%`, background: cat.color }} />
-            </div>
-            <span className="text-xs font-medium" style={{ color: cat.color }}>{cat.avgMastery}%</span>
-          </motion.div>
-        ))}
-      </div>
-    </motion.div>
-  );
-}
-
-// ===== MAIN ANALYTICS PAGE =====
 export default function AnalyticsPage() {
-  const metrics = [
-    { icon: FileText, label: 'Notes Created', value: mockStats.totalNotes, change: '+5 this week', changeType: 'up' as const, color: '#8b5cf6', suffix: '' },
-    { icon: Brain, label: 'Concepts Linked', value: mockStats.conceptsLinked, change: '+28 this week', changeType: 'up' as const, color: '#06b6d4', suffix: '' },
-    { icon: Layers, label: 'Cards Reviewed', value: mockStats.flashcardsReviewed, change: '+12 today', changeType: 'up' as const, color: '#f59e0b', suffix: '' },
-    { icon: Flame, label: 'Avg Mastery', value: mockStats.avgMastery, change: '+3% vs last week', changeType: 'up' as const, color: '#10b981', suffix: '%' },
-  ];
+  const { count: animatedNotes } = useAnimatedCounter(24);
+  const { count: animatedConcepts } = useAnimatedCounter(142);
+  const { count: animatedCards } = useAnimatedCounter(38);
 
   return (
-    <div className="min-h-screen">
-      <Navbar />
-      <Sidebar />
+    <div className="max-w-7xl mx-auto">
+      {/* Header */}
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+        <h1 className="text-2xl font-black text-white flex items-center gap-3" style={{ fontFamily: 'Outfit, sans-serif' }}>
+          <div className="w-10 h-10 rounded-[14px] flex items-center justify-center"
+            style={{ background: 'rgba(0,229,255,0.12)', border: '1px solid rgba(0,229,255,0.2)' }}>
+            <BarChart3 size={20} style={{ color: '#00e5ff' }} />
+          </div>
+          Analytics Dashboard
+        </h1>
+        <p className="text-sm text-slate-400 mt-0.5 ml-[52px]">Track your learning progress and identify areas for improvement.</p>
+      </motion.div>
 
-      <main className="lg:ml-[var(--sidebar-w)] transition-all duration-300 pt-20 px-4 sm:px-6 pb-10">
-        <div className="max-w-6xl mx-auto">
-          {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
-          >
-            <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-              <BarChart3 size={24} className="text-blue-400" />
-              Analytics Dashboard
-            </h1>
-            <p className="text-sm text-slate-400 mt-0.5">Track your learning progress and identify areas for improvement.</p>
+      {/* Quick Stats */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {[
+          { label: 'Notes Created', value: String(animatedNotes), change: '+5 this week', color: '#a855f7', gradient: 'linear-gradient(135deg,#8b5cf6,#a855f7)' },
+          { label: 'Concepts Linked', value: String(animatedConcepts), change: '+28 this week', color: '#00e5ff', gradient: 'linear-gradient(135deg,#06b6d4,#00e5ff)' },
+          { label: 'Cards Reviewed', value: String(animatedCards), change: '+12 today', color: '#d946ef', gradient: 'linear-gradient(135deg,#a21caf,#d946ef)' },
+          { label: 'Avg Mastery', value: '76%', change: '+3% vs last week', color: '#10b981', gradient: 'linear-gradient(135deg,#059669,#34d399)' },
+        ].map((stat, i) => (
+          <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.05 }}
+            className="metric-card group" style={{ ['--card-accent' as string]: stat.gradient, ['--card-glow' as string]: `${stat.color}30` }}>
+            <div className="card-accent" style={{ background: stat.color }} />
+            <div className="flex items-center justify-between mb-3">
+              <div className="w-10 h-10 rounded-[14px] flex items-center justify-center"
+                style={{ background: `${stat.color}14`, border: `1px solid ${stat.color}25` }}>
+                <BookOpen size={18} style={{ color: stat.color }} />
+              </div>
+              <span className="text-xs font-semibold flex items-center gap-1" style={{ color: stat.color }}>
+                <TrendingUp size={12} /> {stat.change}
+              </span>
+            </div>
+            <div className="text-3xl font-black text-white">{stat.value}</div>
+            <div className="text-sm text-slate-500 mt-0.5">{stat.label}</div>
           </motion.div>
+        ))}
+      </div>
 
-          {/* Metrics */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            {metrics.map((m, i) => (
-              <MetricCard key={i} {...m} delay={0.1 + i * 0.1} />
-            ))}
-          </div>
-
-          {/* Two columns */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            {/* Left */}
-            <div className="space-y-6">
-              {/* Donut Charts */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.25 }}
-                className="glass p-5"
-                style={{ borderRadius: 'var(--radius-xl)' }}
-              >
-                <div className="flex items-center gap-2 mb-5">
-                  <Sparkles size={18} className="text-violet-400" />
-                  <h3 className="text-base font-semibold text-white">Learning Progress</h3>
-                </div>
-                <div className="flex items-center justify-around">
-                  <CircularProgress value={76} color="#8b5cf6" label="Overall" size={110} />
-                  <CircularProgress value={85} color="#06b6d4" label="ML Topics" size={110} />
-                  <CircularProgress value={62} color="#ec4899" label="NLP Topics" size={110} />
-                </div>
-              </motion.div>
-
-              <BarChart />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        {/* Learning Progress */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
+          className="page-card">
+          <div className="absolute top-0 left-0 right-0 h-[2px] opacity-60"
+            style={{ background: 'linear-gradient(135deg, #8b5cf6, #00e5ff)' }} />
+          <div className="flex items-center gap-2 mb-6">
+            <div className="w-8 h-8 rounded-xl flex items-center justify-center"
+              style={{ background: 'rgba(139,92,246,0.12)', border: '1px solid rgba(139,92,246,0.2)' }}>
+              <Target size={15} className="text-violet-400" />
             </div>
-
-            {/* Right */}
-            <div className="space-y-6">
-              <CategoryBreakdown />
-              <LearningPath />
-            </div>
+            <h3 className="text-base font-bold text-white">Learning Progress</h3>
           </div>
+          <div className="flex justify-around">
+            <CircularProgress value={76} color="#a855f7" label="Overall" />
+            <CircularProgress value={85} color="#00e5ff" label="ML Topics" />
+            <CircularProgress value={62} color="#d946ef" label="NLP Topics" />
+          </div>
+        </motion.div>
 
-          {/* Mastery Grid - Full Width */}
-          <MasteryGrid />
-        </div>
-      </main>
+        {/* Category Breakdown */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}
+          className="page-card">
+          <div className="absolute top-0 left-0 right-0 h-[2px] opacity-60"
+            style={{ background: 'linear-gradient(135deg, #d946ef, #f59e0b)' }} />
+          <div className="flex items-center gap-2 mb-5">
+            <div className="w-8 h-8 rounded-xl flex items-center justify-center"
+              style={{ background: 'rgba(217,70,239,0.12)', border: '1px solid rgba(217,70,239,0.2)' }}>
+              <GitBranch size={15} className="text-fuchsia-400" />
+            </div>
+            <h3 className="text-base font-bold text-white">Category Breakdown</h3>
+          </div>
+          <div className="space-y-3">
+            {Object.entries(CATEGORIES).map(([key, val]) => {
+              const count = mockConcepts.filter((c) => c.category === key).length;
+              const mastery = Math.round(mockConcepts.filter((c) => c.category === key).reduce((a, c) => a + c.mastery, 0) / Math.max(count, 1));
+              return (
+                <div key={key} className="flex items-center gap-3">
+                  <div className="w-3 h-3 rounded-full shrink-0" style={{ background: val.color, boxShadow: `0 0 8px ${val.color}50` }} />
+                  <span className="text-sm text-slate-300 w-32 truncate">{val.label}</span>
+                  <span className="text-xs text-slate-500 w-20">{count} concepts</span>
+                  <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.04)' }}>
+                    <motion.div className="h-full rounded-full" initial={{ width: 0 }} animate={{ width: `${mastery}%` }}
+                      transition={{ duration: 1, delay: 0.5 }}
+                      style={{ background: val.color, boxShadow: `0 0 6px ${val.color}40` }} />
+                  </div>
+                  <span className="text-xs font-bold w-10 text-right" style={{ color: val.color }}>{mastery}%</span>
+                </div>
+              );
+            })}
+          </div>
+        </motion.div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Weekly Activity */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
+          className="page-card">
+          <div className="absolute top-0 left-0 right-0 h-[2px] opacity-60"
+            style={{ background: 'linear-gradient(135deg, #3b82f6, #00e5ff)' }} />
+          <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-xl flex items-center justify-center"
+                style={{ background: 'rgba(59,130,246,0.12)', border: '1px solid rgba(59,130,246,0.2)' }}>
+                <BarChart3 size={15} className="text-blue-400" />
+              </div>
+              <h3 className="text-base font-bold text-white">Weekly Activity</h3>
+            </div>
+            <span className="text-xs font-semibold text-emerald-400 flex items-center gap-1">
+              <TrendingUp size={12} /> +23%
+            </span>
+          </div>
+          <div className="flex items-end justify-between gap-2 h-40 px-2">
+            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, i) => {
+              const heights = [45, 72, 58, 85, 40, 65, 50];
+              const colors = ['#a855f7', '#00e5ff', '#d946ef', '#10b981', '#f59e0b', '#3b82f6', '#f43f5e'];
+              return (
+                <div key={day} className="flex flex-col items-center gap-2 flex-1">
+                  <motion.div
+                    initial={{ height: 0 }} animate={{ height: `${heights[i]}%` }}
+                    transition={{ duration: 0.8, delay: 0.6 + i * 0.08, ease: 'easeOut' }}
+                    className="w-full rounded-lg relative overflow-hidden group cursor-pointer"
+                    style={{ background: `${colors[i]}18`, border: `1px solid ${colors[i]}25` }}
+                  >
+                    <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                      style={{ background: `linear-gradient(180deg, ${colors[i]}30, ${colors[i]}08)` }} />
+                  </motion.div>
+                  <span className="text-[10px] text-slate-600">{day}</span>
+                </div>
+              );
+            })}
+          </div>
+        </motion.div>
+
+        {/* Recommended Path */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}
+          className="page-card">
+          <div className="absolute top-0 left-0 right-0 h-[2px] opacity-60"
+            style={{ background: 'linear-gradient(135deg, #10b981, #34d399)' }} />
+          <div className="flex items-center gap-2 mb-5">
+            <div className="w-8 h-8 rounded-xl flex items-center justify-center"
+              style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.2)' }}>
+              <Sparkles size={15} className="text-emerald-400" />
+            </div>
+            <h3 className="text-base font-bold text-white">Recommended Learning Path</h3>
+          </div>
+          <div className="space-y-3">
+            {mockConcepts.filter((c) => c.mastery >= 85).slice(0, 5).map((concept, i) => {
+              const colors = ['#10b981', '#00e5ff', '#a855f7', '#d946ef', '#f59e0b'];
+              const c = colors[i % colors.length];
+              return (
+                <div key={concept.id} className="flex items-center gap-3 group cursor-pointer p-2 rounded-xl hover:bg-white/[0.02] transition-colors">
+                  <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+                    style={{ background: `${c}14`, border: `1px solid ${c}25` }}>
+                    <CheckCircle2 size={14} style={{ color: c }} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <span className="text-sm font-semibold text-white">{concept.name}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-20 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.04)' }}>
+                      <div className="h-full rounded-full" style={{ width: `${concept.mastery}%`, background: c }} />
+                    </div>
+                    <span className="text-xs font-bold" style={{ color: c }}>{concept.mastery}%</span>
+                  </div>
+                  <ArrowRight size={14} className="text-slate-700 group-hover:text-white transition-colors shrink-0" />
+                </div>
+              );
+            })}
+          </div>
+        </motion.div>
+      </div>
     </div>
   );
 }
-

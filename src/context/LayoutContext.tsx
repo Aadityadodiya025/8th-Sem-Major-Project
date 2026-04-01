@@ -16,11 +16,14 @@ const LayoutContext = createContext<LayoutContextType>({
 
 export function LayoutProvider({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
-  const sidebarWidth = collapsed ? '72px' : '260px';
+  const sidebarWidth = collapsed ? '78px' : '260px';
 
   return (
     <LayoutContext.Provider value={{ collapsed, setCollapsed, sidebarWidth }}>
-      <div className="w-full" style={{ '--sidebar-w': sidebarWidth } as React.CSSProperties}>
+      <div
+        className="w-full min-h-screen"
+        style={{ '--sidebar-w': sidebarWidth } as React.CSSProperties}
+      >
         {children}
       </div>
     </LayoutContext.Provider>

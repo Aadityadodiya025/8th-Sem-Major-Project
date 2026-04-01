@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { LayoutProvider } from "@/context/LayoutContext";
+import AppShell from "@/components/layout/AppShell";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -42,7 +43,9 @@ export default function RootLayout({
       <body style={{ fontFamily: "var(--font-inter, 'Inter', sans-serif)" }}>
         <div className="mesh-bg" />
         <LayoutProvider>
-          {children}
+          <AppShell>
+            {children}
+          </AppShell>
         </LayoutProvider>
       </body>
     </html>

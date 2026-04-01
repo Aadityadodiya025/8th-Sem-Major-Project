@@ -47,13 +47,13 @@ export interface Flashcard {
 }
 
 export const CATEGORIES = {
-  'machine-learning': { color: '#8b5cf6', label: 'Machine Learning' },
-  'neural-networks': { color: '#06b6d4', label: 'Neural Networks' },
-  'mathematics': { color: '#ec4899', label: 'Mathematics' },
+  'machine-learning': { color: '#a855f7', label: 'Machine Learning' },
+  'neural-networks': { color: '#00e5ff', label: 'Neural Networks' },
+  'mathematics': { color: '#d946ef', label: 'Mathematics' },
   'programming': { color: '#10b981', label: 'Programming' },
   'data-science': { color: '#f59e0b', label: 'Data Science' },
   'nlp': { color: '#3b82f6', label: 'NLP' },
-  'computer-vision': { color: '#ef4444', label: 'Computer Vision' },
+  'computer-vision': { color: '#f43f5e', label: 'Computer Vision' },
 } as const;
 
 export const mockNotes: Note[] = [

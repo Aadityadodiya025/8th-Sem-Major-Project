@@ -20,8 +20,6 @@ import {
 import '@xyflow/react/dist/style.css';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Info, Sparkles, Lightbulb, ArrowRight, ZoomIn, Filter, Search, Network } from 'lucide-react';
-import Navbar from '@/components/layout/Navbar';
-import Sidebar from '@/components/layout/Sidebar';
 import { mockGraphNodes, mockGraphEdges, CATEGORIES } from '@/lib/mock-data';
 import { getCategoryColor } from '@/lib/utils';
 
@@ -37,7 +35,6 @@ function ConceptNode({ data, selected }: { data: { label: string; category: stri
       <Handle type="target" position={Position.Top} className="!bg-transparent !border-0 !w-3 !h-3" />
       <Handle type="source" position={Position.Bottom} className="!bg-transparent !border-0 !w-3 !h-3" />
 
-      {/* Outer glow */}
       {(isHighlighted || selected) && (
         <motion.div
           className="absolute rounded-full"
@@ -55,7 +52,6 @@ function ConceptNode({ data, selected }: { data: { label: string; category: stri
         />
       )}
 
-      {/* Node circle */}
       <motion.div
         className="rounded-full flex items-center justify-center cursor-pointer transition-transform"
         style={{
@@ -76,7 +72,6 @@ function ConceptNode({ data, selected }: { data: { label: string; category: stri
         />
       </motion.div>
 
-      {/* Label */}
       <div
         className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-center mt-2 pointer-events-none"
         style={{ top: size }}
@@ -155,10 +150,10 @@ function EdgeModal({ edge, onClose }: { edge: typeof mockGraphEdges[0] | null; o
           initial={{ scale: 0.9, y: 20 }}
           animate={{ scale: 1, y: 0 }}
           exit={{ scale: 0.9, y: 20 }}
-          className="glass-strong relative z-10 w-full max-w-md p-6"
-          style={{ borderRadius: 'var(--radius-xl)' }}
+          className="page-card relative z-10 w-full max-w-md !p-6"
           onClick={(e) => e.stopPropagation()}
         >
+          <div className="absolute top-0 left-0 right-0 h-[2px] opacity-60" style={{ background: 'linear-gradient(135deg, #8b5cf6, #06b6d4)' }} />
           <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors">
             <X size={18} />
           </button>
@@ -189,8 +184,8 @@ function EdgeModal({ edge, onClose }: { edge: typeof mockGraphEdges[0] | null; o
 
           <div className="flex items-center gap-2">
             <div className="text-xs text-slate-500">Connection Strength:</div>
-            <div className="flex-1 h-1.5 rounded-full" style={{ background: 'rgba(255,255,255,0.05)' }}>
-              <div className="h-full rounded-full" style={{ width: `${edge.strength * 100}%`, background: 'var(--gradient-primary)' }} />
+            <div className="flex-1 h-1.5 rounded-full" style={{ background: 'rgba(255,255,255,0.04)' }}>
+              <div className="h-full rounded-full" style={{ width: `${edge.strength * 100}%`, background: 'linear-gradient(135deg, #8b5cf6, #06b6d4)' }} />
             </div>
             <span className="text-xs text-violet-400 font-medium">{Math.round(edge.strength * 100)}%</span>
           </div>
@@ -212,9 +207,9 @@ function ConceptGapPanel() {
     <motion.div
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
-      className="glass p-4"
-      style={{ borderRadius: 'var(--radius-xl)' }}
+      className="page-card"
     >
+      <div className="absolute top-0 left-0 right-0 h-[2px] opacity-50" style={{ background: 'linear-gradient(135deg, #f59e0b, #fbbf24)' }} />
       <div className="flex items-center gap-2 mb-3">
         <Lightbulb size={16} className="text-amber-400" />
         <h3 className="text-sm font-semibold text-white">Suggested Concepts</h3>
@@ -226,7 +221,7 @@ function ConceptGapPanel() {
             initial={{ opacity: 0, x: 10 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.3 + i * 0.1 }}
-            className="glass-subtle p-3 cursor-pointer hover:bg-white/5 transition-colors"
+            className="glass-subtle p-3 cursor-pointer hover:bg-white/[0.04] transition-colors"
             style={{ borderRadius: 'var(--radius-md)' }}
           >
             <div className="flex items-center gap-2 mb-1">
@@ -273,7 +268,6 @@ export default function GraphPage() {
   const [selectedEdge, setSelectedEdge] = useState<typeof mockGraphEdges[0] | null>(null);
   const [activeNode, setActiveNode] = useState<string | null>(null);
 
-  // Build React Flow nodes
   const initialNodes: Node[] = useMemo(() => {
     const centerX = 500;
     const centerY = 350;
@@ -324,11 +318,9 @@ export default function GraphPage() {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
 
-  // Handle node click — highlight connected subgraph
   const onNodeClick = useCallback((_: React.MouseEvent, node: Node) => {
     const nodeId = node.id;
     if (activeNode === nodeId) {
-      // Deselect
       setActiveNode(null);
       setNodes((nds) => nds.map((n) => ({ ...n, data: { ...n.data, highlighted: false, dimmed: false } })));
       setEdges((eds) => eds.map((e) => ({ ...e, data: { ...e.data, highlighted: false } })));
@@ -355,109 +347,100 @@ export default function GraphPage() {
     })));
   }, [activeNode, setNodes, setEdges]);
 
-  // Handle edge click — show explanation modal
   const onEdgeClick = useCallback((_: React.MouseEvent, edge: Edge) => {
     const edgeData = mockGraphEdges.find((e) => e.id === edge.id);
     if (edgeData) setSelectedEdge(edgeData);
   }, []);
 
   return (
-    <div className="min-h-screen">
-      <Navbar />
-      <Sidebar />
+    <div className="max-w-full mx-auto">
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4"
+      >
+        <div>
+          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
+            <div className="w-10 h-10 rounded-[14px] flex items-center justify-center" style={{ background: 'rgba(139,92,246,0.12)', border: '1px solid rgba(139,92,246,0.2)' }}>
+              <Network size={20} className="text-violet-400" />
+            </div>
+            Knowledge Graph
+          </h1>
+          <p className="text-sm text-slate-400 mt-0.5 ml-[52px]">Click nodes to explore connections. Click edges to see explanations.</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button className="btn-ghost !py-2 !px-3 !rounded-xl text-sm flex items-center gap-1.5">
+            <Filter size={14} />
+            Filter
+          </button>
+          <button className="btn-ghost !py-2 !px-3 !rounded-xl text-sm flex items-center gap-1.5">
+            <ZoomIn size={14} />
+            Fit View
+          </button>
+        </div>
+      </motion.div>
 
-      <main className="lg:ml-[var(--sidebar-w)] transition-all duration-300 pt-20 pb-6 px-4">
-        <div className="max-w-full mx-auto">
-          {/* Header */}
+      {/* Graph + Sidebar */}
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+        <div className="lg:col-span-3">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4"
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5 }}
+            className="page-card !p-0 overflow-hidden w-full"
+            style={{ height: 'calc(100vh - 220px)', minHeight: '500px' }}
           >
-            <div>
-              <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-                <Network size={24} className="text-violet-400" />
-                Knowledge Graph
-              </h1>
-              <p className="text-sm text-slate-400 mt-0.5">Click nodes to explore connections. Click edges to see explanations.</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <button className="btn-ghost !py-2 !px-3 !rounded-xl text-sm flex items-center gap-1.5">
-                <Filter size={14} />
-                Filter
-              </button>
-              <button className="btn-ghost !py-2 !px-3 !rounded-xl text-sm flex items-center gap-1.5">
-                <ZoomIn size={14} />
-                Fit View
-              </button>
-            </div>
+            <div className="absolute top-0 left-0 right-0 h-[2px] opacity-50 z-10" style={{ background: 'linear-gradient(135deg, #8b5cf6, #06b6d4, #ec4899)' }} />
+            <ReactFlow
+              nodes={nodes}
+              edges={edges}
+              onNodesChange={onNodesChange}
+              onEdgesChange={onEdgesChange}
+              onNodeClick={onNodeClick}
+              onEdgeClick={onEdgeClick}
+              nodeTypes={nodeTypes}
+              edgeTypes={edgeTypes}
+              fitView
+              minZoom={0.3}
+              maxZoom={2}
+              proOptions={{ hideAttribution: true }}
+            >
+              <Background color="rgba(139, 92, 246, 0.05)" gap={30} size={1} />
+              <Controls />
+              <MiniMap
+                nodeColor={(node) => getCategoryColor(node.data?.category as string || '')}
+                maskColor="rgba(6, 8, 15, 0.8)"
+              />
+            </ReactFlow>
           </motion.div>
-
-          {/* Graph + Sidebar */}
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-            {/* Graph */}
-            <div className="lg:col-span-3">
-              <motion.div
-                initial={{ opacity: 0, scale: 0.98 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.5 }}
-                className="glass overflow-hidden w-full"
-                style={{ borderRadius: 'var(--radius-xl)', height: 'calc(100vh - 180px)', minHeight: '500px' }}
-              >
-                <ReactFlow
-                  nodes={nodes}
-                  edges={edges}
-                  onNodesChange={onNodesChange}
-                  onEdgesChange={onEdgesChange}
-                  onNodeClick={onNodeClick}
-                  onEdgeClick={onEdgeClick}
-                  nodeTypes={nodeTypes}
-                  edgeTypes={edgeTypes}
-                  fitView
-                  minZoom={0.3}
-                  maxZoom={2}
-                  proOptions={{ hideAttribution: true }}
-                >
-                  <Background color="rgba(139, 92, 246, 0.05)" gap={30} size={1} />
-                  <Controls />
-                  <MiniMap
-                    nodeColor={(node) => getCategoryColor(node.data?.category as string || '')}
-                    maskColor="rgba(6, 8, 15, 0.8)"
-                  />
-                </ReactFlow>
-              </motion.div>
-              <div className="mt-3">
-                <GraphLegend />
-              </div>
-            </div>
-
-            {/* Right sidebar */}
-            <div className="space-y-4">
-              <ConceptGapPanel />
-              
-              {/* Active node info */}
-              {activeNode && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="glass p-4"
-                  style={{ borderRadius: 'var(--radius-xl)' }}
-                >
-                  <h3 className="text-sm font-semibold text-white mb-2">Selected Node</h3>
-                  <div className="text-lg font-bold gradient-text mb-1">
-                    {mockGraphNodes.find(n => n.id === activeNode)?.label}
-                  </div>
-                  <p className="text-xs text-slate-400">
-                    {mockGraphEdges.filter(e => e.source === activeNode || e.target === activeNode).length} connections
-                  </p>
-                </motion.div>
-              )}
-            </div>
+          <div className="mt-3">
+            <GraphLegend />
           </div>
         </div>
-      </main>
 
-      {/* Edge Explanation Modal */}
+        <div className="space-y-4">
+          <ConceptGapPanel />
+          
+          {activeNode && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="page-card"
+            >
+              <div className="absolute top-0 left-0 right-0 h-[2px] opacity-50" style={{ background: 'linear-gradient(135deg, #8b5cf6, #a78bfa)' }} />
+              <h3 className="text-sm font-semibold text-white mb-2">Selected Node</h3>
+              <div className="text-lg font-bold gradient-text mb-1">
+                {mockGraphNodes.find(n => n.id === activeNode)?.label}
+              </div>
+              <p className="text-xs text-slate-400">
+                {mockGraphEdges.filter(e => e.source === activeNode || e.target === activeNode).length} connections
+              </p>
+            </motion.div>
+          )}
+        </div>
+      </div>
+
       {selectedEdge && <EdgeModal edge={selectedEdge} onClose={() => setSelectedEdge(null)} />}
     </div>
   );

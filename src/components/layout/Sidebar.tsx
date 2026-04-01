@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard,
   FileEdit,
@@ -19,12 +19,12 @@ import {
 import { useLayout } from '@/context/LayoutContext';
 
 const sidebarLinks = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, color: '#8b5cf6' },
-  { href: '/editor', label: 'Note Editor', icon: FileEdit, color: '#06b6d4' },
-  { href: '/graph', label: 'Knowledge Graph', icon: Network, color: '#10b981' },
-  { href: '/orbital', label: 'Orbital Map', icon: Orbit, color: '#ec4899' },
-  { href: '/flashcards', label: 'Flashcards', icon: Layers, color: '#f59e0b' },
-  { href: '/analytics', label: 'Analytics', icon: BarChart3, color: '#3b82f6' },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, color: '#a78bfa', gradient: 'linear-gradient(135deg, #7c3aed, #a78bfa)' },
+  { href: '/editor', label: 'Note Editor', icon: FileEdit, color: '#22d3ee', gradient: 'linear-gradient(135deg, #06b6d4, #22d3ee)' },
+  { href: '/graph', label: 'Knowledge Graph', icon: Network, color: '#34d399', gradient: 'linear-gradient(135deg, #10b981, #34d399)' },
+  { href: '/orbital', label: 'Orbital Map', icon: Orbit, color: '#f472b6', gradient: 'linear-gradient(135deg, #ec4899, #f472b6)' },
+  { href: '/flashcards', label: 'Flashcards', icon: Layers, color: '#fbbf24', gradient: 'linear-gradient(135deg, #f59e0b, #fbbf24)' },
+  { href: '/analytics', label: 'Analytics', icon: BarChart3, color: '#60a5fa', gradient: 'linear-gradient(135deg, #3b82f6, #60a5fa)' },
 ];
 
 export default function Sidebar() {
@@ -35,31 +35,45 @@ export default function Sidebar() {
     <motion.aside
       initial={{ x: -20, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
-      transition={{ duration: 0.4 }}
-      className="hidden lg:flex fixed left-0 top-0 bottom-0 z-40 flex-col transition-all duration-300 w-[calc(var(--sidebar-w))]"
+      transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+      className="sidebar-container"
+      style={{ width: collapsed ? '78px' : '260px' }}
     >
-      <div className="flex flex-col h-full m-3" style={{ borderRadius: 'var(--radius-xl)', background: 'rgba(10, 14, 30, 0.92)', backdropFilter: 'blur(24px) saturate(200%)', WebkitBackdropFilter: 'blur(24px) saturate(200%)', border: '1px solid rgba(255,255,255,0.08)' }}>
+      {/* Aurora shimmer background */}
+      <div className="sidebar-aurora" />
+      
+      <div className="sidebar-inner">
         {/* Logo */}
-        <div className={`flex items-center ${collapsed ? 'justify-center' : 'gap-3'} px-4 py-5 border-b border-white/5`}>
-          <div className="relative flex-shrink-0">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center"
-                 style={{ background: 'var(--gradient-primary)' }}>
+        <div className={`sidebar-logo ${collapsed ? 'sidebar-logo--collapsed' : ''}`}>
+          <div className="sidebar-logo-icon">
+            <div className="sidebar-logo-icon-bg">
               <Brain size={22} className="text-white" />
             </div>
-            <div className="absolute -top-1 -right-1">
+            <motion.div
+              className="sidebar-logo-sparkle"
+              animate={{ rotate: [0, 360] }}
+              transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
+            >
               <Sparkles size={10} className="text-amber-400" />
-            </div>
-          </div>
-          {!collapsed && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <h1 className="text-base font-bold gradient-text leading-tight">SmartNotes</h1>
-              <p className="text-xs text-slate-500">AI Knowledge</p>
             </motion.div>
-          )}
+          </div>
+          <AnimatePresence>
+            {!collapsed && (
+              <motion.div
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -10 }}
+                transition={{ duration: 0.2 }}
+              >
+                <h1 className="sidebar-brand-name">SmartNotes</h1>
+                <p className="sidebar-brand-sub">AI Knowledge</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex-1 py-4 px-2 space-y-1 overflow-y-auto">
+        <nav className="sidebar-nav">
           {sidebarLinks.map((link) => {
             const isActive = pathname === link.href;
             const Icon = link.icon;
@@ -67,37 +81,60 @@ export default function Sidebar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`group relative flex items-center ${
-                  collapsed ? 'justify-center' : 'gap-3'
-                } px-3 py-2.5 rounded-xl transition-all duration-200 ${
-                  isActive
-                    ? 'bg-white/10 text-white'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
-                }`}
+                className={`sidebar-link ${isActive ? 'sidebar-link--active' : ''} ${collapsed ? 'sidebar-link--collapsed' : ''}`}
               >
+                {/* Active background glow */}
                 {isActive && (
                   <motion.div
-                    layoutId="sidebar-active"
-                    className="absolute inset-0 rounded-xl"
+                    layoutId="sidebar-active-bg"
+                    className="sidebar-link-active-bg"
                     style={{
-                      background: `linear-gradient(135deg, ${link.color}15, ${link.color}08)`,
-                      border: `1px solid ${link.color}30`,
+                      background: `linear-gradient(135deg, ${link.color}18, ${link.color}08)`,
+                      border: `1px solid ${link.color}35`,
                     }}
-                    transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
+                    transition={{ type: 'spring', bounce: 0.15, duration: 0.5 }}
                   />
                 )}
-                <Icon
-                  size={20}
-                  className="relative z-10 flex-shrink-0"
-                  style={{ color: isActive ? link.color : undefined }}
-                />
-                {!collapsed && (
-                  <span className="relative z-10 text-sm font-medium">{link.label}</span>
+                
+                {/* Active side indicator */}
+                {isActive && (
+                  <motion.div
+                    layoutId="sidebar-indicator"
+                    className="sidebar-link-indicator"
+                    style={{ background: link.gradient, boxShadow: `0 0 12px ${link.color}60` }}
+                    transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }}
+                  />
                 )}
+
+                <div
+                  className="sidebar-link-icon"
+                  style={{
+                    color: isActive ? link.color : undefined,
+                    filter: isActive ? `drop-shadow(0 0 6px ${link.color}50)` : undefined,
+                  }}
+                >
+                  <Icon size={20} />
+                </div>
+                
+                <AnimatePresence>
+                  {!collapsed && (
+                    <motion.span
+                      initial={{ opacity: 0, x: -8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -8 }}
+                      transition={{ duration: 0.15 }}
+                      className="sidebar-link-label"
+                      style={{ color: isActive ? '#fff' : undefined }}
+                    >
+                      {link.label}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+
                 {/* Tooltip for collapsed */}
                 {collapsed && (
-                  <div className="absolute left-full ml-2 px-2 py-1 bg-slate-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-50">
-                    {link.label}
+                  <div className="sidebar-tooltip">
+                    <span>{link.label}</span>
                   </div>
                 )}
               </Link>
@@ -106,26 +143,53 @@ export default function Sidebar() {
         </nav>
 
         {/* Bottom Section */}
-        <div className="px-2 pb-3 space-y-1 border-t border-white/5 pt-3">
+        <div className="sidebar-bottom">
           <Link
             href="#"
-            className={`flex items-center ${collapsed ? 'justify-center' : 'gap-3'} px-3 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all`}
+            className={`sidebar-link ${collapsed ? 'sidebar-link--collapsed' : ''}`}
           >
-            <Settings size={20} className="flex-shrink-0" />
-            {!collapsed && <span className="text-sm font-medium">Settings</span>}
+            <div className="sidebar-link-icon">
+              <Settings size={20} />
+            </div>
+            <AnimatePresence>
+              {!collapsed && (
+                <motion.span
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="sidebar-link-label"
+                >
+                  Settings
+                </motion.span>
+              )}
+            </AnimatePresence>
           </Link>
 
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className={`flex items-center ${collapsed ? 'justify-center' : 'gap-3'} px-3 py-2.5 rounded-xl text-slate-500 hover:text-white hover:bg-white/5 transition-all w-full`}
+            className={`sidebar-collapse-btn ${collapsed ? 'sidebar-link--collapsed' : ''}`}
           >
-            {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
-            {!collapsed && <span className="text-sm">Collapse</span>}
+            <motion.div
+              animate={{ rotate: collapsed ? 180 : 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <ChevronLeft size={18} />
+            </motion.div>
+            <AnimatePresence>
+              {!collapsed && (
+                <motion.span
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="sidebar-link-label"
+                >
+                  Collapse
+                </motion.span>
+              )}
+            </AnimatePresence>
           </button>
         </div>
       </div>
     </motion.aside>
   );
 }
-
-
