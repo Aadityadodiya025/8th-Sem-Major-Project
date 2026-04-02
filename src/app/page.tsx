@@ -312,14 +312,14 @@ export default function LandingPage() {
       <motion.section
         ref={heroRef}
         style={{ opacity: heroOpacity, y: heroY }}
-        className="relative z-10 pt-28 pb-10 px-4 min-h-[100svh] flex items-center"
+        className="relative z-10 pt-28 pb-10 px-6 sm:px-10 lg:px-16 min-h-[100svh] flex items-center"
       >
-        <div className="max-w-7xl mx-auto w-full">
+        <div style={{ maxWidth: '1280px', marginLeft: 'auto', marginRight: 'auto', width: '100%' }}>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-8 items-center">
             {/* LEFT */}
-            <div>
+            <div className="text-center lg:text-left">
               <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15 }}
-                className="hero-badge mb-8 w-fit">
+                className="hero-badge mb-8 w-fit mx-auto lg:mx-0">
                 <Sparkles size={14} className="text-violet-400" />
                 <span className="text-sm font-semibold gradient-text">Powered by Advanced AI</span>
                 <Star size={12} className="text-amber-400 fill-amber-400" />
@@ -334,13 +334,13 @@ export default function LandingPage() {
               </motion.h1>
 
               <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.4 }}
-                className="text-lg text-slate-400 max-w-lg mb-10 leading-relaxed">
+                className="text-lg text-slate-400 max-w-lg mx-auto lg:mx-0 mb-10 leading-relaxed">
                 AI extracts concepts, finds hidden connections, and builds a beautiful
                 interactive graph — so you learn smarter, not harder.
               </motion.p>
 
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.55 }}
-                className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-10">
+                className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 mb-10">
                 <Link href="/dashboard" className="btn-primary flex items-center gap-2.5 text-[15px] !px-8 !py-4 !rounded-2xl">
                   Get Started Free <ArrowRight size={18} />
                 </Link>
@@ -350,7 +350,7 @@ export default function LandingPage() {
               </motion.div>
 
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}
-                className="flex flex-wrap items-center gap-5 text-sm text-slate-500">
+                className="flex flex-wrap items-center justify-center lg:justify-start gap-5 text-sm text-slate-500">
                 <span className="flex items-center gap-1.5">
                   <Star size={13} className="text-amber-400 fill-amber-400" /> 4.9 / 5 Rating
                 </span>
@@ -372,8 +372,8 @@ export default function LandingPage() {
       </motion.section>
 
       {/* ===== FEATURES ===== */}
-      <section className="relative z-10 py-24 px-4">
-        <div className="max-w-6xl mx-auto">
+      <section className="relative z-10 py-24 px-6 sm:px-10 lg:px-16">
+        <div style={{ maxWidth: '1152px', marginLeft: 'auto', marginRight: 'auto' }}>
           <motion.div initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} viewport={{ once: true }}
             className="text-center mb-16">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-5 text-xs font-semibold uppercase tracking-widest"
@@ -394,8 +394,8 @@ export default function LandingPage() {
       </section>
 
       {/* ===== HOW IT WORKS ===== */}
-      <section className="relative z-10 py-24 px-4">
-        <div className="max-w-5xl mx-auto">
+      <section className="relative z-10 py-24 px-6 sm:px-10 lg:px-16">
+        <div style={{ maxWidth: '1024px', marginLeft: 'auto', marginRight: 'auto' }}>
           <motion.div initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} viewport={{ once: true }}
             className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-black text-white mb-4" style={{ fontFamily: 'Outfit, sans-serif' }}>
@@ -434,8 +434,8 @@ export default function LandingPage() {
       </section>
 
       {/* ===== STATS ===== */}
-      <section className="relative z-10 py-20 px-4">
-        <div className="max-w-4xl mx-auto">
+      <section className="relative z-10 py-20 px-6 sm:px-10 lg:px-16">
+        <div style={{ maxWidth: '896px', marginLeft: 'auto', marginRight: 'auto' }}>
           <motion.div initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }} viewport={{ once: true }}
             className="glass-strong p-12 relative" style={{ borderRadius: 'var(--r-xl)' }}>
             <div className="absolute top-0 left-0 right-0 h-[2px]"
@@ -451,9 +451,9 @@ export default function LandingPage() {
       </section>
 
       {/* ===== CTA ===== */}
-      <section className="relative z-10 py-20 px-4 mb-10">
+      <section className="relative z-10 py-20 px-6 sm:px-10 lg:px-16 mb-10">
         <motion.div initial={{ opacity: 0, scale: 0.96 }} whileInView={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.65 }} viewport={{ once: true }} className="max-w-3xl mx-auto">
+          transition={{ duration: 0.65 }} viewport={{ once: true }} style={{ maxWidth: '768px', marginLeft: 'auto', marginRight: 'auto' }}>
           <div className="cta-card p-2">
             <div className="cta-card-inner text-center px-8 py-14">
               <motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
@@ -479,8 +479,8 @@ export default function LandingPage() {
       </section>
 
       {/* ===== FOOTER ===== */}
-      <footer className="relative z-10 border-t border-white/[0.04] py-10 px-4">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <footer className="relative z-10 border-t border-white/[0.04] py-10 px-6 sm:px-10 lg:px-16">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4" style={{ maxWidth: '1152px', marginLeft: 'auto', marginRight: 'auto' }}>
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-xl flex items-center justify-center"
               style={{ background: 'var(--grad-primary)', boxShadow: '0 0 16px rgba(139,92,246,0.3)' }}>

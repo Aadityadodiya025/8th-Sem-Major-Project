@@ -100,12 +100,12 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Nav Links */}
-        <div className="hidden md:flex items-center gap-1">
+        <div className="hidden md:flex items-center gap-2">
           {navLinks.slice(0, 5).map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
+              className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
                 pathname === link.href
                   ? 'text-white bg-white/10'
                   : 'text-slate-400 hover:text-white hover:bg-white/5'

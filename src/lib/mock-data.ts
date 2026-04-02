@@ -209,3 +209,42 @@ export const mockStats = {
   conceptsLinked: 142,
   flashcardsReviewed: 38,
 };
+
+// ===== CHART DATA =====
+
+export const mockWeeklyActivity = {
+  labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  notes: [3, 5, 2, 7, 4, 6, 3],
+  concepts: [8, 12, 6, 18, 10, 15, 9],
+  flashcards: [5, 8, 3, 12, 7, 10, 6],
+};
+
+export const mockMasteryHistory = {
+  labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8'],
+  overall: [42, 48, 55, 58, 63, 68, 72, 76],
+  ml: [50, 55, 60, 65, 72, 78, 82, 85],
+  nlp: [30, 35, 40, 45, 48, 52, 58, 62],
+};
+
+export const mockSparklines = {
+  notes: [2, 3, 1, 5, 4, 6, 3],
+  concepts: [5, 8, 6, 12, 9, 15, 11],
+  mastery: [70, 71, 72, 73, 74, 75, 76],
+  streak: [6, 7, 8, 9, 10, 11, 12],
+};
+
+export const mockStudyHeatmap = [
+  // 4 weeks × 7 days = 28 cells, intensity 0–4
+  0, 1, 2, 0, 3, 1, 0,
+  1, 2, 3, 1, 4, 2, 1,
+  0, 3, 2, 4, 3, 1, 2,
+  2, 4, 3, 2, 4, 3, 1,
+];
+
+export const mockCategoryDistribution = Object.entries(CATEGORIES).map(([key, val]) => ({
+  category: key,
+  label: val.label,
+  color: val.color,
+  count: mockConcepts.filter((c) => c.category === key).length,
+}));
+
