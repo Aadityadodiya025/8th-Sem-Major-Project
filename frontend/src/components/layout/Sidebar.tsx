@@ -22,9 +22,7 @@ const sidebarLinks = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, color: '#a78bfa', gradient: 'linear-gradient(135deg, #7c3aed, #a78bfa)' },
   { href: '/editor', label: 'Note Editor', icon: FileEdit, color: '#22d3ee', gradient: 'linear-gradient(135deg, #06b6d4, #22d3ee)' },
   { href: '/graph', label: 'Knowledge Graph', icon: Network, color: '#34d399', gradient: 'linear-gradient(135deg, #10b981, #34d399)' },
-  { href: '/orbital', label: 'Orbital Map', icon: Orbit, color: '#f472b6', gradient: 'linear-gradient(135deg, #ec4899, #f472b6)' },
   { href: '/flashcards', label: 'Flashcards', icon: Layers, color: '#fbbf24', gradient: 'linear-gradient(135deg, #f59e0b, #fbbf24)' },
-  { href: '/analytics', label: 'Analytics', icon: BarChart3, color: '#60a5fa', gradient: 'linear-gradient(135deg, #3b82f6, #60a5fa)' },
 ];
 
 export default function Sidebar() {
@@ -142,29 +140,7 @@ export default function Sidebar() {
           })}
         </nav>
 
-        {/* Bottom Section */}
         <div className="sidebar-bottom">
-          <Link
-            href="#"
-            className={`sidebar-link ${collapsed ? 'sidebar-link--collapsed' : ''}`}
-          >
-            <div className="sidebar-link-icon">
-              <Settings size={20} />
-            </div>
-            <AnimatePresence>
-              {!collapsed && (
-                <motion.span
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="sidebar-link-label"
-                >
-                  Settings
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </Link>
-
           <button
             onClick={() => setCollapsed(!collapsed)}
             className={`sidebar-collapse-btn ${collapsed ? 'sidebar-link--collapsed' : ''}`}

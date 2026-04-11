@@ -529,93 +529,15 @@ export default function EditorPage() {
           </AnimatePresence>
         </motion.div>
 
-        {/* Right Side: AI Enhancer & Vault Chat */}
+        {/* Right Side: AI Enhancer Panel */}
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.2 }}
-          className="lg:col-span-12 xl:col-span-4 flex flex-col gap-6 xl:sticky xl:top-24 h-[calc(100vh-8rem)]"
+          className="lg:col-span-12 xl:col-span-4 flex flex-col xl:sticky xl:top-24 h-[calc(100vh-8rem)]"
         >
-          {/* AI Enhancer Panel */}
-          <div className="skeuo-panel flex-shrink flex-grow-0 max-h-[50%] flex flex-col">
+          <div className="skeuo-panel flex-1 flex flex-col">
             <AIEnhancerPanel currentContent={content} onApply={setContent} />
-          </div>
-
-          {/* Neural Vault Chat */}
-          <div className="skeuo-panel flex flex-col flex-1 overflow-hidden">
-            <div className="p-4 border-b border-white/5 flex items-center justify-between bg-white/[0.02]">
-              <div className="flex items-center gap-2">
-                <Search size={18} className="text-cyan-400" />
-                <h3 className="text-sm font-black text-white uppercase tracking-widest">Neural Vault</h3>
-              </div>
-              {analysis && (
-                <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-[10px] text-cyan-400 font-bold uppercase tracking-tighter">
-                  <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-                  Indexed
-                </div>
-              )}
-            </div>
-
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-hide">
-              {!analysis ? (
-                <div className="h-full flex flex-col items-center justify-center text-center p-6 opacity-40">
-                  <UploadCloud size={40} className="mb-4 text-slate-500" />
-                  <p className="text-sm text-slate-400">Run a Neural Scan to unlock Chat.</p>
-                </div>
-              ) : chatHistory.length === 0 ? (
-                <div className="p-4 rounded-xl bg-white/5 border border-white/5 text-xs text-slate-400 leading-relaxed">
-                  <p className="font-bold text-white mb-2 flex items-center gap-2">
-                    <Sparkles size={14} className="text-cyan-400" /> Suggestion:
-                  </p>
-                  "Summarize the main arguments of this document."
-                </div>
-              ) : (
-                chatHistory.map((msg, i) => (
-                  <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                    <div
-                      className={`max-w-[85%] p-3 rounded-2xl text-sm prose prose-invert prose-sm ${msg.role === 'user'
-                        ? 'bg-violet-600 text-white rounded-tr-none !prose-p:text-white'
-                        : 'bg-white/5 border border-white/10 text-slate-300 rounded-tl-none'
-                      }`}
-                    >
-                      {msg.role === 'ai'
-                        ? <div dangerouslySetInnerHTML={{ __html: mdToHtml(msg.text) }} />
-                        : <p>{msg.text}</p>
-                      }
-                    </div>
-                  </div>
-                ))
-              )}
-              {isChatLoading && (
-                <div className="flex justify-start">
-                  <div className="bg-white/5 border border-white/10 p-3 rounded-2xl rounded-tl-none">
-                    <Loader2 size={16} className="animate-spin text-cyan-400" />
-                  </div>
-                </div>
-              )}
-              <div ref={chatEndRef} />
-            </div>
-
-            <div className="p-3 bg-white/[0.02] border-t border-white/5">
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder={analysis ? 'Ask anything…' : 'Index first…'}
-                  disabled={!analysis || isChatLoading}
-                  value={chatQuery}
-                  onChange={(e) => setChatQuery(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleChat()}
-                  className="w-full bg-slate-900 border border-white/10 rounded-lg py-2.5 pl-3 pr-10 text-sm text-white focus:outline-none focus:ring-1 focus:ring-cyan-500/50 disabled:opacity-50"
-                />
-                <button
-                  onClick={handleChat}
-                  disabled={!analysis || isChatLoading || !chatQuery.trim()}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500 hover:text-white transition-colors disabled:opacity-20"
-                >
-                  <Send size={14} />
-                </button>
-              </div>
-            </div>
           </div>
         </motion.div>
       </div>

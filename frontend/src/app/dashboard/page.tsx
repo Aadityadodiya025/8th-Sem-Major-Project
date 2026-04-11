@@ -347,176 +347,103 @@ export default function DashboardPage() {
           color={COLORS.violet} gradient="" delay={0.4} sparkData={mockSparklines.streak} />
       </div>
 
-      {/* ===== SECTION 2: MASTERY PROGRESSION ===== */}
-      <motion.div 
-        initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-100px' }}
-        className="skeuo-panel p-8 mb-20 w-full"
-      >
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-cyan-500/10 border border-cyan-500/20">
-            <TrendingUp size={24} className="text-cyan-400" />
-          </div>
-          <div>
-            <h2 className="text-2xl font-black text-white tracking-widest uppercase">Mastery Progression</h2>
-            <p className="text-slate-400 text-sm mt-1">Longitudinal tracking of concept assimilation across the network.</p>
-          </div>
-        </div>
-        <div className="w-full h-[450px]">
-          <Line data={lineChartData} options={lineChartOptions} />
-        </div>
-      </motion.div>
-
-      {/* ===== SECTION 3: WEEKLY ACTIVITY ===== */}
-      <motion.div 
-        initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-100px' }}
-        className="skeuo-panel p-8 mb-20 w-full"
-      >
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-violet-500/10 border border-violet-500/20">
-            <BarChart3 size={24} className="text-violet-400" />
-          </div>
-          <div>
-            <h2 className="text-2xl font-black text-white tracking-widest uppercase">Input Volume</h2>
-            <p className="text-slate-400 text-sm mt-1">Daily analysis of nodes created and connections successfully linked.</p>
-          </div>
-        </div>
-        <div className="w-full h-[400px]">
-          <Bar ref={barChartRef} data={barChartData} options={barChartOptions} />
-        </div>
-      </motion.div>
-
-      {/* ===== SECTION 4: DOMAIN DISTRIBUTION & RADAR ===== */}
-      <motion.div 
-        initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-100px' }}
-        className="skeuo-panel p-8 mb-20 w-full flex flex-col lg:flex-row gap-12 items-center"
-      >
-        {/* Radar */}
-        <div className="w-full lg:w-1/2 flex flex-col items-center">
-          <div className="flex items-center gap-3 mb-8 self-start">
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-cyan-500/10 border border-cyan-500/20">
-              <Brain size={24} className="text-cyan-400" />
-            </div>
-            <div>
-              <h2 className="text-2xl font-black text-white tracking-widest uppercase">Domain Vector</h2>
-              <p className="text-slate-400 text-sm mt-1">Multi-dimensional skill tracking.</p>
-            </div>
-          </div>
-          <div className="w-full max-w-[400px] aspect-square">
-            <Radar data={radarChartData} options={radarChartOptions} />
-          </div>
-        </div>
-
-        <div className="w-[1px] h-[300px] bg-white/5 hidden lg:block"></div>
-
-        {/* Doughnut */}
-        <div className="w-full lg:w-1/2 flex flex-col items-center">
-          <div className="flex items-center gap-3 mb-8 self-start">
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-violet-500/10 border border-violet-500/20">
-              <Layers size={24} className="text-violet-400" />
-            </div>
-            <div>
-              <h2 className="text-2xl font-black text-white tracking-widest uppercase">Entity Weight</h2>
-              <p className="text-slate-400 text-sm mt-1">Memory allocation by category.</p>
-            </div>
-          </div>
-          <div className="relative w-full max-w-[300px] aspect-square">
-            <Doughnut data={doughnutData} options={doughnutOptions} />
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="text-center">
-                <div className="text-4xl font-black text-white dropshadow-glow">{mockStats.totalConcepts}</div>
-                <div className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Entities</div>
+      {/* ===== ROW 2: CORE STUDY LOOP (THE 3 STEPS) ===== */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-20">
+        {[
+          { step: '01', title: 'Ingest & Analyze', desc: 'Upload PDFs, Word docs, or Images. Our AI extracts concepts and creates summaries.', icon: FileUp, color: '#00e5ff', link: '/editor' },
+          { step: '02', title: 'Visualize Network', desc: 'Explore the 3D Knowledge Graph to see how your notes connect semantically.', icon: Network, color: '#8b5cf6', link: '/graph' },
+          { step: '03', title: 'Master Concepts', desc: 'Study AI-generated flashcards using our scientific Spaced Repetition system.', icon: Layers, color: '#fbbf24', link: '/flashcards' },
+        ].map((item, i) => (
+          <Link href={item.link} key={i}>
+            <motion.div 
+              whileHover={{ y: -8, scale: 1.02 }}
+              className="skeuo-panel p-8 h-full flex flex-col group cursor-pointer border border-white/5 hover:border-white/20 transition-all"
+            >
+              <div className="flex items-center justify-between mb-6">
+                <span className="text-4xl font-black opacity-20 group-hover:opacity-40 transition-opacity" style={{ color: item.color }}>{item.step}</span>
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-white/5 border border-white/10 group-hover:border-white/20">
+                  <item.icon size={24} style={{ color: item.color }} />
+                </div>
               </div>
-            </div>
-          </div>
-        </div>
-      </motion.div>
+              <h3 className="text-xl font-bold text-white mb-2">{item.title}</h3>
+              <p className="text-slate-400 text-sm leading-relaxed">{item.desc}</p>
+              <div className="mt-auto pt-6 flex items-center gap-2 text-xs font-bold uppercase tracking-widest" style={{ color: item.color }}>
+                Initialize <ChevronRight size={14} />
+              </div>
+            </motion.div>
+          </Link>
+        ))}
+      </div>
 
-
-
-      {/* ===== SECTION 6: AI INSIGHTS & FRAGMENTED KNOWLEDGE (formerly Weak Topics) ===== */}
-      <motion.div 
-        initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-100px' }}
-        className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-20"
-      >
-        {/* Fragmented Knowledge */}
-        <div className="skeuo-panel p-8 w-full flex flex-col h-full">
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-violet-500/10 border border-violet-500/20">
-              <AlertTriangle size={24} className="text-violet-400" />
+      {/* ===== ROW 3: RECENT RESEARCH & INSIGHTS ===== */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-20">
+        {/* Recent Notes */}
+        <motion.div 
+           initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }}
+           className="skeuo-panel p-8"
+        >
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-cyan-500/10 border border-cyan-500/20">
+                <Clock size={20} className="text-cyan-400" />
+              </div>
+              <h2 className="text-xl font-black text-white uppercase tracking-widest">Recent Research</h2>
             </div>
-            <div>
-              <h2 className="text-xl font-black text-white tracking-widest uppercase">Fragmented Nodes</h2>
-              <p className="text-slate-400 text-sm mt-1">Areas requiring immediate cognitive reinforcement.</p>
-            </div>
+            <Link href="/editor" className="text-xs font-bold text-slate-500 hover:text-cyan-400 transition-colors uppercase tracking-widest">View All</Link>
           </div>
           
-          <div className="space-y-6 flex-1">
-            {mockWeakTopics.map((topic, i) => {
-              const c = i % 2 === 0 ? COLORS.violet : COLORS.cyan;
-              return (
-                <div key={i}>
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-lg font-bold text-white tracking-tight">{topic.name}</span>
-                    <span className="text-sm font-black" style={{ color: c }}>{topic.mastery}% Integrity</span>
-                  </div>
-                  <div className="h-3 rounded-full mb-2 bg-slate-800/50 border border-white/5 overflow-hidden">
-                    <motion.div
-                      className="h-full rounded-full"
-                      initial={{ width: 0 }}
-                      whileInView={{ width: `${topic.mastery}%` }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 1.5, delay: 0.2, ease: 'easeOut' }}
-                      style={{ background: c, boxShadow: `0 0 12px ${c}80` }}
-                    />
-                  </div>
-                  <p className="text-xs text-slate-500 font-mono">{topic.suggestion}</p>
-                </div>
-              );
-            })}
+          <div className="space-y-4">
+            {mockNotes.slice(0, 4).map((note, i) => (
+              <div key={i} className="p-4 rounded-xl bg-white/[0.02] border border-white/5 hover:bg-white/[0.04] transition-all flex items-center justify-between group">
+                 <div className="flex items-center gap-4">
+                   <div className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400">
+                     <FileText size={16} />
+                   </div>
+                   <div>
+                     <div className="text-sm font-bold text-slate-200">{note.title}</div>
+                     <div className="text-[10px] text-slate-500 uppercase tracking-tighter">{note.date} • {note.category}</div>
+                   </div>
+                 </div>
+                 <ChevronRight size={14} className="text-slate-600 group-hover:text-cyan-400 transition-colors" />
+              </div>
+            ))}
           </div>
-          <div className="mt-8 pt-6 border-t border-white/5">
-            <Link href="/flashcards" className="skeuo-button w-full py-4 rounded-xl font-bold flex justify-center items-center gap-2">
-              Run Strengthening Protocol <Target size={18} className="text-cyan-400"/>
-            </Link>
-          </div>
-        </div>
+        </motion.div>
 
         {/* AI Insight Terminal */}
-        <div className="skeuo-panel p-8 w-full flex flex-col h-full relative overflow-hidden">
-          {/* Decorative background grid */}
-          <div className="absolute inset-0 bg-[url('/img/grid.svg')] opacity-5 pointer-events-none"></div>
-
+        <motion.div 
+          initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }}
+          className="skeuo-panel p-8 relative overflow-hidden flex flex-col"
+        >
+          <div className="absolute inset-0 bg-gradient-to-br from-violet-500/5 to-transparent pointer-events-none" />
           <div className="flex items-center gap-3 mb-8 relative z-10">
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-cyan-500/10 border border-cyan-500/20">
-              <Sparkles size={24} className="text-cyan-400" />
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-violet-500/10 border border-violet-500/20">
+              <Sparkles size={20} className="text-violet-400" />
             </div>
-            <div>
-              <h2 className="text-xl font-black text-white tracking-widest uppercase">System Intelligence</h2>
-              <p className="text-slate-400 text-sm mt-1">Autonomous analysis of your knowledge graph.</p>
-            </div>
+            <h2 className="text-xl font-black text-white uppercase tracking-widest">System Intelligence</h2>
           </div>
 
           <div className="space-y-4 relative z-10 flex-1">
-            <div className="bg-slate-900/60 border border-white/5 p-5 rounded-2xl shadow-inner">
+            <div className="bg-slate-900/60 border border-white/5 p-5 rounded-2xl shadow-inner hover:border-violet-500/30 transition-colors group">
               <div className="flex items-center gap-2 mb-2">
                 <GitBranch size={14} className="text-cyan-400" />
-                <span className="text-xs text-slate-400 tracking-widest font-bold uppercase">Optimal Link Detected</span>
+                <span className="text-[10px] text-slate-400 tracking-widest font-bold uppercase">Neural Link Recommendation</span>
               </div>
-              <p className="text-lg text-white font-medium">&quot;Backpropagation&quot; ⇄ &quot;Gradient Descent&quot;</p>
-              <p className="text-sm text-cyan-500 mt-2">Correlation probability: 98.4%</p>
+              <p className="text-md text-slate-200 font-medium group-hover:text-white transition-colors">&quot;Backpropagation&quot; ⇄ &quot;Gradient Descent&quot;</p>
+              <p className="text-[10px] text-cyan-500 mt-2 font-mono uppercase">Correlation probability: 98.4%</p>
             </div>
 
-            <div className="bg-slate-900/60 border border-white/5 p-5 rounded-2xl shadow-inner">
+            <div className="bg-slate-900/60 border border-white/5 p-5 rounded-2xl shadow-inner hover:border-violet-500/30 transition-colors group">
               <div className="flex items-center gap-2 mb-2">
                 <Clock size={14} className="text-violet-400" />
-                <span className="text-xs text-slate-400 tracking-widest font-bold uppercase">Decay Warning</span>
+                <span className="text-[10px] text-slate-400 tracking-widest font-bold uppercase">Cognitive Decay Warning</span>
               </div>
-              <p className="text-lg text-white font-medium">Memory of &quot;Regularization&quot; degrading.</p>
-              <p className="text-sm text-violet-400 mt-2">Last accessed 14 cycles ago.</p>
+              <p className="text-md text-slate-200 font-medium group-hover:text-white transition-colors">Semantic integrity of &quot;CNN Architecture&quot; degrading.</p>
+              <p className="text-[10px] text-violet-400 mt-2 font-mono uppercase">Last accessed 14 cycles ago.</p>
             </div>
           </div>
-        </div>
-      </motion.div>
+        </motion.div>
+      </div>
     </div>
   );
 }
