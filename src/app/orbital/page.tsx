@@ -18,13 +18,45 @@ interface OrbitalConcept {
 }
 
 export default function OrbitalPage() {
+  const [concepts, setConcepts] = useState<any[]>(mockConcepts);
   const [centralConcept, setCentralConcept] = useState(mockConcepts[0]);
   const [orbitalConcepts, setOrbitalConcepts] = useState<OrbitalConcept[]>([]);
   const [selectedOrbital, setSelectedOrbital] = useState<string | null>(null);
   const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
-    const related = mockConcepts.filter(c => c.id !== centralConcept.id);
+    async function fetchGraph() {
+      try {
+        const res = await fetch('/api/v1/graph/full');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.nodes && data.nodes.length > 0) {
+            // Sort by connectivity/val to find the most central nodes
+            const sortedNodes = [...data.nodes].sort((a, b) => (b.val || 1) - (a.val || 1));
+            
+            const mapped = sortedNodes.map((n: any) => ({
+              id: n.id,
+              name: n.label,
+              category: 'core',
+              mastery: Math.min(100, Math.floor(40 + (n.val || 1) * 15)),
+              description: `Extracted concept from your workspace. References: ${n.val || 1}`,
+              noteCount: n.val || 1,
+              relatedConcepts: data.links.filter((l: any) => l.source === n.id || l.target === n.id)
+            }));
+            
+            setConcepts(mapped);
+            setCentralConcept(mapped[0]);
+          }
+        }
+      } catch (e) {
+        console.warn('Failed to fetch real graph, using mock data', e);
+      }
+    }
+    fetchGraph();
+  }, []);
+
+  useEffect(() => {
+    const related = concepts.filter(c => c.id !== centralConcept.id);
     const orbitals: OrbitalConcept[] = related.slice(0, 12).map((concept, i) => {
       const ring = i < 4 ? 0 : i < 8 ? 1 : 2;
       const radiusBase = [140, 230, 310];
@@ -32,10 +64,7 @@ export default function OrbitalPage() {
       const itemsInRing = 4;
       const posInRing = ring === 0 ? i : ring === 1 ? i - 4 : i - 8;
       return {
-        id: concept.id,
-        name: concept.name,
-        category: concept.category,
-        mastery: concept.mastery,
+        ...concept,
         orbitRadius: radiusBase[ring] + (Math.random() * 20 - 10),
         orbitSpeed: speedBase[ring] + (Math.random() * 10 - 5),
         startAngle: (360 / itemsInRing) * posInRing + (Math.random() * 15),
@@ -43,11 +72,11 @@ export default function OrbitalPage() {
       };
     });
     setOrbitalConcepts(orbitals);
-  }, [centralConcept]);
+  }, [centralConcept, concepts]);
 
   const handleOrbitalClick = (concept: OrbitalConcept) => {
     if (selectedOrbital === concept.id) {
-      const newCenter = mockConcepts.find(c => c.id === concept.id);
+      const newCenter = concepts.find(c => c.id === concept.id);
       if (newCenter) {
         setCentralConcept(newCenter);
         setSelectedOrbital(null);
@@ -57,7 +86,7 @@ export default function OrbitalPage() {
     }
   };
 
-  const conceptList = mockConcepts.slice(0, 8);
+  const conceptList = concepts.slice(0, 8);
   const currentIndex = conceptList.findIndex(c => c.id === centralConcept.id);
 
   const navigate = (dir: 'prev' | 'next') => {
@@ -68,7 +97,7 @@ export default function OrbitalPage() {
     setSelectedOrbital(null);
   };
 
-  const selectedConceptData = selectedOrbital ? mockConcepts.find(c => c.id === selectedOrbital) : null;
+  const selectedConceptData = selectedOrbital ? concepts.find(c => c.id === selectedOrbital) : null;
 
   return (
     <div className="max-w-6xl mx-auto">

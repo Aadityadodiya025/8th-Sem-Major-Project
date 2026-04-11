@@ -1,447 +1,208 @@
 'use client';
 
-import { useCallback, useState, useMemo } from 'react';
-import {
-  ReactFlow,
-  Background,
-  Controls,
-  MiniMap,
-  useNodesState,
-  useEdgesState,
-  type Node,
-  type Edge,
-  type NodeTypes,
-  type EdgeTypes,
-  Position,
-  Handle,
-  BaseEdge,
-  getStraightPath,
-} from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
+import { useState, useEffect, useRef, useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Info, Sparkles, Lightbulb, ArrowRight, ZoomIn, Filter, Search, Network } from 'lucide-react';
-import { mockGraphNodes, mockGraphEdges, CATEGORIES } from '@/lib/mock-data';
-import { getCategoryColor } from '@/lib/utils';
+import { 
+  Network, Search, Filter, ZoomIn, X, Info, 
+  ArrowRight, Brain, Sparkles, BookOpen, Activity,
+  ChevronRight, ExternalLink
+} from 'lucide-react';
+import { API_ENDPOINTS } from '@/lib/api-config';
 
-// ===== CUSTOM NODE =====
-function ConceptNode({ data, selected }: { data: { label: string; category: string; size: number; highlighted: boolean; dimmed: boolean }; selected: boolean }) {
-  const color = getCategoryColor(data.category);
-  const size = data.size || 40;
-  const isHighlighted = data.highlighted;
-  const isDimmed = data.dimmed;
+// Dynamically import Three.js components to avoid SSR issues
+const ForceGraph3D = dynamic(() => import('react-force-graph-3d').then(mod => mod.default), { 
+    ssr: false,
+    loading: () => <div className="w-full h-full flex items-center justify-center text-slate-500 font-bold uppercase tracking-widest text-xs animate-pulse">Initializing 3D Engine...</div>
+}) as any;
+
+export default function GraphPage() {
+  const [graphData, setGraphData] = useState({ nodes: [], links: [] });
+  const [selectedNode, setSelectedNode] = useState<any>(null);
+  const [hoverNode, setHoverNode] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const fgRef = useRef<any>(null);
+
+  useEffect(() => {
+    const fetchGraph = async () => {
+      try {
+        const res = await fetch(API_ENDPOINTS.GRAPH.FULL);
+        const data = await res.json();
+        setGraphData(data);
+      } catch (err) {
+        console.error('Failed to fetch graph data:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchGraph();
+  }, []);
+
+  const handleNodeClick = (node: any) => {
+    // Aim camera at node
+    const distance = 100;
+    const distRatio = 1 + distance / Math.hypot(node.x, node.y, node.z);
+    
+    if (fgRef.current) {
+        fgRef.current.cameraPosition(
+            { x: node.x * distRatio, y: node.y * distRatio, z: node.z * distRatio }, // new pos
+            node, // lookAt pos
+            3000  // ms transition
+        );
+    }
+    setSelectedNode(node);
+  };
 
   return (
-    <div className="relative group" style={{ opacity: isDimmed ? 0.2 : 1, transition: 'opacity 0.4s ease' }}>
-      <Handle type="target" position={Position.Top} className="!bg-transparent !border-0 !w-3 !h-3" />
-      <Handle type="source" position={Position.Bottom} className="!bg-transparent !border-0 !w-3 !h-3" />
+    <div className="relative w-full h-[calc(100vh-140px)] overflow-hidden rounded-3xl skeuo-panel" style={{ background: '#0a0a1a' }}>
+      {/* Background Overlay */}
+      <div className="absolute inset-0 pointer-events-none z-10" style={{ background: 'radial-gradient(ellipse at center, rgba(139,92,246,0.05) 0%, rgba(10,10,26,0.95) 70%, #0a0a1a 100%)' }} />
 
-      {(isHighlighted || selected) && (
-        <motion.div
-          className="absolute rounded-full"
-          style={{
-            width: size + 24,
-            height: size + 24,
-            left: -(12),
-            top: -(12),
-            background: color,
-            opacity: 0.15,
-            filter: 'blur(12px)',
-          }}
-          animate={{ scale: [1, 1.3, 1] }}
-          transition={{ duration: 2.5, repeat: Infinity }}
-        />
-      )}
-
-      <motion.div
-        className="rounded-full flex items-center justify-center cursor-pointer transition-transform"
-        style={{
-          width: size,
-          height: size,
-          background: `radial-gradient(circle at 30% 30%, ${color}40, ${color}18)`,
-          border: `2px solid ${color}${isHighlighted || selected ? 'cc' : '55'}`,
-          boxShadow: isHighlighted || selected ? `0 0 20px ${color}50, 0 0 40px ${color}20` : `0 0 10px ${color}15`,
-        }}
-        whileHover={{ scale: 1.15 }}
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ type: 'spring', bounce: 0.5 }}
-      >
-        <div
-          className="w-2 h-2 rounded-full"
-          style={{ background: color, boxShadow: `0 0 6px ${color}` }}
-        />
-      </motion.div>
-
-      <div
-        className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-center mt-2 pointer-events-none"
-        style={{ top: size }}
-      >
-        <span
-          className="text-xs font-medium px-2 py-0.5 rounded-full"
-          style={{
-            color: isHighlighted || selected ? '#fff' : '#94a3b8',
-            background: isHighlighted || selected ? `${color}20` : 'transparent',
-          }}
+      {/* Header UI */}
+      <div className="absolute top-6 left-6 z-20 flex flex-col gap-2">
+        <motion.div 
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="flex items-center gap-3"
         >
-          {data.label}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-// ===== CUSTOM EDGE =====
-function ConceptEdge({ id, sourceX, sourceY, targetX, targetY, data, style }: {
-  id: string; sourceX: number; sourceY: number; targetX: number; targetY: number;
-  data?: { label?: string; explanation?: string; highlighted?: boolean; strength?: number };
-  style?: React.CSSProperties;
-}) {
-  const [edgePath] = getStraightPath({ sourceX, sourceY, targetX, targetY });
-  const isHighlighted = data?.highlighted;
-
-  return (
-    <>
-      <BaseEdge
-        id={id}
-        path={edgePath}
-        style={{
-          ...style,
-          stroke: isHighlighted ? '#8b5cf6' : 'rgba(139, 92, 246, 0.15)',
-          strokeWidth: isHighlighted ? 2.5 : 1,
-          filter: isHighlighted ? 'drop-shadow(0 0 4px rgba(139,92,246,0.5))' : undefined,
-          transition: 'stroke 0.4s, stroke-width 0.4s, filter 0.4s',
-        }}
-      />
-      {isHighlighted && data?.label && (
-        <text>
-          <textPath
-            href={`#${id}`}
-            startOffset="50%"
-            textAnchor="middle"
-            style={{ fontSize: '10px', fill: '#a78bfa', fontFamily: 'Inter, sans-serif' }}
-          >
-            {data.label}
-          </textPath>
-        </text>
-      )}
-    </>
-  );
-}
-
-const nodeTypes: NodeTypes = { concept: ConceptNode };
-const edgeTypes: EdgeTypes = { concept: ConceptEdge };
-
-// ===== EXPLANATION MODAL =====
-function EdgeModal({ edge, onClose }: { edge: typeof mockGraphEdges[0] | null; onClose: () => void }) {
-  if (!edge) return null;
-  const sourceNode = mockGraphNodes.find(n => n.id === edge.source);
-  const targetNode = mockGraphNodes.find(n => n.id === edge.target);
-  return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 flex items-center justify-center p-4"
-        onClick={onClose}
-      >
-        <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
-        <motion.div
-          initial={{ scale: 0.9, y: 20 }}
-          animate={{ scale: 1, y: 0 }}
-          exit={{ scale: 0.9, y: 20 }}
-          className="page-card relative z-10 w-full max-w-md !p-6"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <div className="absolute top-0 left-0 right-0 h-[2px] opacity-60" style={{ background: 'linear-gradient(135deg, #8b5cf6, #06b6d4)' }} />
-          <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors">
-            <X size={18} />
-          </button>
-          
-          <div className="flex items-center gap-2 mb-4">
-            <Info size={18} className="text-violet-400" />
-            <h3 className="text-lg font-bold text-white">Why These Are Related</h3>
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-violet-500/10 border border-violet-500/20 backdrop-blur-md">
+            <Network size={24} className="text-violet-400" />
           </div>
-
-          <div className="flex items-center gap-3 mb-4 p-3 glass-subtle" style={{ borderRadius: 'var(--radius-md)' }}>
-            <div className="px-3 py-1.5 rounded-lg text-sm font-medium"
-                 style={{ background: getCategoryColor(sourceNode?.category || '') + '20', color: getCategoryColor(sourceNode?.category || '') }}>
-              {sourceNode?.label}
-            </div>
-            <ArrowRight size={16} className="text-slate-500" />
-            <div className="px-3 py-1.5 rounded-lg text-sm font-medium"
-                 style={{ background: getCategoryColor(targetNode?.category || '') + '20', color: getCategoryColor(targetNode?.category || '') }}>
-              {targetNode?.label}
-            </div>
-          </div>
-
-          <div className="mb-4">
-            <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Relationship</span>
-            <span className="ml-2 text-sm text-violet-300 font-medium">{edge.label}</span>
-          </div>
-
-          <p className="text-sm text-slate-300 leading-relaxed mb-4">{edge.explanation}</p>
-
-          <div className="flex items-center gap-2">
-            <div className="text-xs text-slate-500">Connection Strength:</div>
-            <div className="flex-1 h-1.5 rounded-full" style={{ background: 'rgba(255,255,255,0.04)' }}>
-              <div className="h-full rounded-full" style={{ width: `${edge.strength * 100}%`, background: 'linear-gradient(135deg, #8b5cf6, #06b6d4)' }} />
-            </div>
-            <span className="text-xs text-violet-400 font-medium">{Math.round(edge.strength * 100)}%</span>
+          <div>
+            <h1 className="text-2xl font-black text-white tracking-tight">Global Neural Map</h1>
+            <p className="text-sm text-slate-400">Navigating {graphData.nodes.length} connected cognitive clusters.</p>
           </div>
         </motion.div>
-      </motion.div>
-    </AnimatePresence>
-  );
-}
-
-// ===== CONCEPT GAP PANEL =====
-function ConceptGapPanel() {
-  const gaps = [
-    { name: 'Regularization', related: ['Neural Networks', 'Loss Functions'], reason: 'Prevents overfitting in your ML models' },
-    { name: 'RNN', related: ['Neural Networks', 'Deep Learning'], reason: 'Sequential data processing architecture' },
-    { name: 'GANs', related: ['Neural Networks', 'Deep Learning'], reason: 'Generative modeling technique' },
-  ];
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      className="page-card"
-    >
-      <div className="absolute top-0 left-0 right-0 h-[2px] opacity-50" style={{ background: 'linear-gradient(135deg, #f59e0b, #fbbf24)' }} />
-      <div className="flex items-center gap-2 mb-3">
-        <Lightbulb size={16} className="text-amber-400" />
-        <h3 className="text-sm font-semibold text-white">Suggested Concepts</h3>
       </div>
-      <div className="space-y-2.5">
-        {gaps.map((gap, i) => (
-          <motion.div
-            key={i}
-            initial={{ opacity: 0, x: 10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3 + i * 0.1 }}
-            className="glass-subtle p-3 cursor-pointer hover:bg-white/[0.04] transition-colors"
-            style={{ borderRadius: 'var(--radius-md)' }}
-          >
-            <div className="flex items-center gap-2 mb-1">
-              <Sparkles size={12} className="text-violet-400" />
-              <span className="text-sm font-medium text-white">{gap.name}</span>
-            </div>
-            <p className="text-xs text-slate-500 mb-1.5">{gap.reason}</p>
-            <div className="flex gap-1 flex-wrap">
-              {gap.related.map((r, j) => (
-                <span key={j} className="text-xs px-1.5 py-0.5 rounded-md" style={{ background: 'rgba(139,92,246,0.1)', color: '#a78bfa' }}>
-                  {r}
-                </span>
-              ))}
-            </div>
-          </motion.div>
-        ))}
-      </div>
-    </motion.div>
-  );
-}
 
-// ===== GRAPH LEGEND =====
-function GraphLegend() {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.5 }}
-      className="glass-subtle p-3 flex flex-wrap gap-3"
-      style={{ borderRadius: 'var(--radius-md)' }}
-    >
-      {Object.entries(CATEGORIES).map(([key, val]) => (
-        <div key={key} className="flex items-center gap-1.5">
-          <div className="w-2.5 h-2.5 rounded-full" style={{ background: val.color, boxShadow: `0 0 6px ${val.color}50` }} />
-          <span className="text-xs text-slate-400">{val.label}</span>
-        </div>
-      ))}
-    </motion.div>
-  );
-}
-
-// ===== MAIN KNOWLEDGE GRAPH PAGE =====
-export default function GraphPage() {
-  const [selectedEdge, setSelectedEdge] = useState<typeof mockGraphEdges[0] | null>(null);
-  const [activeNode, setActiveNode] = useState<string | null>(null);
-
-  const initialNodes: Node[] = useMemo(() => {
-    const centerX = 500;
-    const centerY = 350;
-    const rings = [
-      { radius: 0, count: 1, items: ['gn1'] },
-      { radius: 180, count: 5, items: ['gn2', 'gn3', 'gn6', 'gn11', 'gn7'] },
-      { radius: 340, count: 5, items: ['gn4', 'gn5', 'gn8', 'gn9', 'gn10'] },
-      { radius: 480, count: 5, items: ['gn12', 'gn13', 'gn14', 'gn15', 'gn16'] },
-    ];
-
-    const posMap: Record<string, { x: number; y: number }> = {};
-    rings.forEach((ring) => {
-      ring.items.forEach((id, i) => {
-        if (ring.radius === 0) {
-          posMap[id] = { x: centerX, y: centerY };
-        } else {
-          const angle = (2 * Math.PI * i) / ring.items.length - Math.PI / 2;
-          posMap[id] = {
-            x: centerX + ring.radius * Math.cos(angle),
-            y: centerY + ring.radius * Math.sin(angle),
-          };
-        }
-      });
-    });
-
-    return mockGraphNodes.map((n) => ({
-      id: n.id,
-      type: 'concept',
-      position: posMap[n.id] || { x: Math.random() * 800, y: Math.random() * 600 },
-      data: {
-        label: n.label,
-        category: n.category,
-        size: n.size,
-        highlighted: false,
-        dimmed: false,
-      },
-    }));
-  }, []);
-
-  const initialEdges: Edge[] = useMemo(() => mockGraphEdges.map((e) => ({
-    id: e.id,
-    source: e.source,
-    target: e.target,
-    type: 'concept',
-    data: { label: e.label, explanation: e.explanation, highlighted: false, strength: e.strength },
-  })), []);
-
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-
-  const onNodeClick = useCallback((_: React.MouseEvent, node: Node) => {
-    const nodeId = node.id;
-    if (activeNode === nodeId) {
-      setActiveNode(null);
-      setNodes((nds) => nds.map((n) => ({ ...n, data: { ...n.data, highlighted: false, dimmed: false } })));
-      setEdges((eds) => eds.map((e) => ({ ...e, data: { ...e.data, highlighted: false } })));
-      return;
-    }
-
-    setActiveNode(nodeId);
-    const connectedEdges = mockGraphEdges.filter((e) => e.source === nodeId || e.target === nodeId);
-    const connectedNodeIds = new Set<string>([nodeId]);
-    connectedEdges.forEach((e) => { connectedNodeIds.add(e.source); connectedNodeIds.add(e.target); });
-    const connectedEdgeIds = new Set(connectedEdges.map((e) => e.id));
-
-    setNodes((nds) => nds.map((n) => ({
-      ...n,
-      data: {
-        ...n.data,
-        highlighted: connectedNodeIds.has(n.id),
-        dimmed: !connectedNodeIds.has(n.id),
-      },
-    })));
-    setEdges((eds) => eds.map((e) => ({
-      ...e,
-      data: { ...e.data, highlighted: connectedEdgeIds.has(e.id) },
-    })));
-  }, [activeNode, setNodes, setEdges]);
-
-  const onEdgeClick = useCallback((_: React.MouseEvent, edge: Edge) => {
-    const edgeData = mockGraphEdges.find((e) => e.id === edge.id);
-    if (edgeData) setSelectedEdge(edgeData);
-  }, []);
-
-  return (
-    <div className="max-w-full mx-auto">
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4"
-      >
-        <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-            <div className="w-10 h-10 rounded-[14px] flex items-center justify-center" style={{ background: 'rgba(139,92,246,0.12)', border: '1px solid rgba(139,92,246,0.2)' }}>
-              <Network size={20} className="text-violet-400" />
-            </div>
-            Knowledge Graph
-          </h1>
-          <p className="text-sm text-slate-400 mt-0.5 ml-[52px]">Click nodes to explore connections. Click edges to see explanations.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button className="btn-ghost !py-2 !px-3 !rounded-xl text-sm flex items-center gap-1.5">
-            <Filter size={14} />
-            Filter
-          </button>
-          <button className="btn-ghost !py-2 !px-3 !rounded-xl text-sm flex items-center gap-1.5">
-            <ZoomIn size={14} />
-            Fit View
-          </button>
-        </div>
-      </motion.div>
-
-      {/* Graph + Sidebar */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-        <div className="lg:col-span-3">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5 }}
-            className="page-card !p-0 overflow-hidden w-full"
-            style={{ height: 'calc(100vh - 220px)', minHeight: '500px' }}
-          >
-            <div className="absolute top-0 left-0 right-0 h-[2px] opacity-50 z-10" style={{ background: 'linear-gradient(135deg, #8b5cf6, #06b6d4, #ec4899)' }} />
-            <ReactFlow
-              nodes={nodes}
-              edges={edges}
-              onNodesChange={onNodesChange}
-              onEdgesChange={onEdgesChange}
-              onNodeClick={onNodeClick}
-              onEdgeClick={onEdgeClick}
-              nodeTypes={nodeTypes}
-              edgeTypes={edgeTypes}
-              fitView
-              minZoom={0.3}
-              maxZoom={2}
-              proOptions={{ hideAttribution: true }}
-            >
-              <Background color="rgba(139, 92, 246, 0.05)" gap={30} size={1} />
-              <Controls />
-              <MiniMap
-                nodeColor={(node) => getCategoryColor(node.data?.category as string || '')}
-                maskColor="rgba(6, 8, 15, 0.8)"
-              />
-            </ReactFlow>
-          </motion.div>
-          <div className="mt-3">
-            <GraphLegend />
+      {/* 3D Force Graph */}
+      <div className="w-full h-full">
+        {!isLoading && (
+          <ForceGraph3D
+            ref={fgRef}
+            graphData={graphData}
+            backgroundColor="#0a0a1a"
+            nodeLabel="label"
+            nodeRelSize={6}
+            nodeVal={(node: any) => node.val || 1}
+            nodeColor={(node: any) => 
+                node === selectedNode ? '#00e5ff' : 
+                node === hoverNode ? '#8b5cf6' : 
+                'rgba(139, 92, 246, 0.6)'
+            }
+            nodeOpacity={0.9}
+            linkColor={() => 'rgba(255,255,255,0.08)'}
+            linkWidth={0.5}
+            linkDirectionalParticles={2}
+            linkDirectionalParticleSpeed={0.005}
+            onNodeClick={handleNodeClick}
+            onNodeHover={setHoverNode}
+            showNavInfo={false}
+          />
+        )}
+        
+        {isLoading && (
+          <div className="w-full h-full flex flex-col items-center justify-center gap-4">
+             <div className="w-16 h-16 border-4 border-cyan-500/20 border-t-cyan-400 rounded-full animate-spin" />
+             <p className="text-slate-500 font-bold uppercase tracking-widest text-xs">Synthesizing Network...</p>
           </div>
-        </div>
-
-        <div className="space-y-4">
-          <ConceptGapPanel />
-          
-          {activeNode && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="page-card"
-            >
-              <div className="absolute top-0 left-0 right-0 h-[2px] opacity-50" style={{ background: 'linear-gradient(135deg, #8b5cf6, #a78bfa)' }} />
-              <h3 className="text-sm font-semibold text-white mb-2">Selected Node</h3>
-              <div className="text-lg font-bold gradient-text mb-1">
-                {mockGraphNodes.find(n => n.id === activeNode)?.label}
-              </div>
-              <p className="text-xs text-slate-400">
-                {mockGraphEdges.filter(e => e.source === activeNode || e.target === activeNode).length} connections
-              </p>
-            </motion.div>
-          )}
-        </div>
+        )}
       </div>
 
-      {selectedEdge && <EdgeModal edge={selectedEdge} onClose={() => setSelectedEdge(null)} />}
+      {/* Node Inspector Drawer */}
+      <AnimatePresence>
+        {selectedNode && (
+          <motion.div
+            initial={{ x: 400, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: 400, opacity: 0 }}
+            className="absolute right-6 top-6 bottom-6 w-96 z-50 skeuo-panel p-0 flex flex-col overflow-hidden border-l-4 border-l-cyan-500"
+          >
+            <div className="p-6 bg-white/[0.03] border-b border-white/5 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-cyan-500/10 border border-cyan-500/20">
+                  <Sparkles size={20} className="text-cyan-400" />
+                </div>
+                <h3 className="text-xl font-bold text-white tracking-tight">{selectedNode.label}</h3>
+              </div>
+              <button 
+                onClick={() => setSelectedNode(null)}
+                className="p-2 hover:bg-white/10 rounded-lg transition-colors text-slate-400"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-6 space-y-8 scrollbar-hide">
+              <section>
+                <div className="flex items-center gap-2 mb-4">
+                  <Activity size={16} className="text-violet-400" />
+                  <h4 className="text-xs font-black text-white uppercase tracking-widest">Neural Weight</h4>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="flex-1 h-3 rounded-full bg-white/5 overflow-hidden border border-white/10">
+                    <motion.div 
+                      initial={{ width: 0 }}
+                      animate={{ width: `${Math.min(selectedNode.val * 20, 100)}%` }}
+                      className="h-full bg-gradient-to-r from-violet-500 to-cyan-400"
+                    />
+                  </div>
+                  <span className="text-sm font-bold text-cyan-400">{selectedNode.val} Points</span>
+                </div>
+              </section>
+
+              <section>
+                <div className="flex items-center gap-2 mb-4">
+                   <BookOpen size={16} className="text-emerald-400" />
+                   <h4 className="text-xs font-black text-white uppercase tracking-widest">Connected Source</h4>
+                </div>
+                <div className="p-4 rounded-2xl bg-white/5 border border-white/5 group cursor-pointer hover:border-cyan-500/30 transition-all">
+                   <p className="text-xs text-slate-500 mb-1">Origin Note ID:</p>
+                   <p className="text-sm font-bold text-slate-200 flex items-center justify-between">
+                     {selectedNode.note_id}
+                     <ExternalLink size={14} className="text-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                   </p>
+                </div>
+              </section>
+
+              <section>
+                <div className="flex items-center gap-2 mb-4">
+                  <Info size={16} className="text-amber-400" />
+                  <h4 className="text-xs font-black text-white uppercase tracking-widest">System Suggestion</h4>
+                </div>
+                <div className="text-sm text-slate-400 leading-relaxed italic">
+                  "This concept is highly central to your vault. Consider creating more neural links to stabilize this semantic cluster."
+                </div>
+              </section>
+            </div>
+
+            <div className="p-6 bg-white/[0.02] border-t border-white/5">
+                <button className="w-full skeuo-button btn-primary !py-3 font-bold flex items-center justify-center gap-2">
+                    Open Linked Note <ArrowRight size={18} />
+                </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Legend / Overlay UI */}
+      <div className="absolute bottom-6 left-6 z-20">
+        <div className="flex items-center gap-6 px-6 py-3 skeuo-panel bg-slate-900/40 backdrop-blur-xl">
+           <div className="flex items-center gap-2">
+              <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#00e5ff]" />
+              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Selected Cluster</span>
+           </div>
+           <div className="flex items-center gap-2">
+              <div className="w-2.5 h-2.5 rounded-full bg-violet-400 shadow-[0_0_8px_#8b5cf6]" />
+              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Neural Pathway</span>
+           </div>
+           <div className="h-4 w-px bg-white/10" />
+           <div className="text-[10px] font-medium text-slate-500 italic">
+             Scroll to Zoom • Drag to Rotate • Click Node for Details
+           </div>
+        </div>
+      </div>
     </div>
   );
 }
+

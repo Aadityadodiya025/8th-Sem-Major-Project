@@ -13,6 +13,7 @@ import {
   mockStudyHeatmap, mockCategoryDistribution, CATEGORIES,
 } from '@/lib/mock-data';
 import { useAnimatedCounter } from '@/hooks/useAnimatedCounter';
+import { API_ENDPOINTS } from '@/lib/api-config';
 
 // Chart.js
 import '@/lib/chartjs-setup';
@@ -72,7 +73,7 @@ function Sparkline({ data, color }: { data: number[]; color: string }) {
    STAT CARD — with sparkline
 ================================================================ */
 function StatCard({ icon: Icon, label, value, change, color, gradient, delay, sparkData }: {
-  icon: React.ElementType; label: string; value: string; change: string;
+  icon: any; label: string; value: string; change: string;
   color: string; gradient: string; delay: number; sparkData: number[];
 }) {
   return (
@@ -150,9 +151,33 @@ export default function DashboardPage() {
   const barChartRef = useRef(null);
 
   const [greeting, setGreeting] = useState('Good Evening');
+  const [user, setUser] = useState<{ full_name?: string; email: string } | null>(null);
+
   useEffect(() => {
     const h = new Date().getHours();
     setGreeting(h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening');
+
+    // Fetch user profile
+    const fetchUser = async () => {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      try {
+        const res = await fetch(API_ENDPOINTS.AUTH.ME, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        if (res.ok) {
+          const userData = await res.json();
+          setUser(userData);
+        }
+      } catch (err) {
+        console.error('Failed to fetch user:', err);
+      }
+    };
+
+    fetchUser();
   }, []);
 
   // Use only the 4 colors for charts.
@@ -296,7 +321,7 @@ export default function DashboardPage() {
       <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} className="mb-12 mt-8 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6">
         <div>
           <h1 className="text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-cyan-300">
-            {greeting}, Scholar
+            {greeting}, <span className="text-cyan-400">{user?.full_name || user?.email?.split('@')[0] || 'Scholar'}</span>
           </h1>
           <p className="text-slate-400 mt-2 text-lg">System analytics online. Visualizing cognitive clusters.</p>
         </div>
@@ -406,24 +431,7 @@ export default function DashboardPage() {
         </div>
       </motion.div>
 
-      {/* ===== SECTION 5: STUDY HEATMAP ===== */}
-      <motion.div 
-        initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-100px' }}
-        className="skeuo-panel p-8 mb-20 w-full"
-      >
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-cyan-500/10 border border-cyan-500/20">
-            <Activity size={24} className="text-cyan-400" />
-          </div>
-          <div>
-            <h2 className="text-2xl font-black text-white tracking-widest uppercase">System Interaction Density</h2>
-            <p className="text-slate-400 text-sm mt-1">Frequency of platform utilization over the last 28 cycles.</p>
-          </div>
-        </div>
-        <div className="max-w-[700px] mx-auto">
-          <StudyHeatmap />
-        </div>
-      </motion.div>
+
 
       {/* ===== SECTION 6: AI INSIGHTS & FRAGMENTED KNOWLEDGE (formerly Weak Topics) ===== */}
       <motion.div 

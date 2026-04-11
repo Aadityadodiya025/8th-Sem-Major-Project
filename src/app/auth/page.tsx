@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { Brain, Sparkles, Mail, Lock, User, Eye, EyeOff, ArrowRight, Globe2, GitFork } from 'lucide-react';
 import Link from 'next/link';
+import { API_ENDPOINTS } from '@/lib/api-config';
 
 function FloatingOrb({ color, size, x, y, delay }: { color: string; size: number; x: string; y: string; delay: number }) {
   return (
@@ -57,7 +58,7 @@ export default function AuthPage() {
         formData.append('username', email);
         formData.append('password', password);
 
-        const res = await fetch('http://localhost:8000/api/v1/auth/login', {
+        const res = await fetch(API_ENDPOINTS.AUTH.LOGIN, {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: formData.toString()
@@ -70,7 +71,7 @@ export default function AuthPage() {
         window.location.href = '/dashboard';
       } else {
         // Signup Request
-        const res = await fetch('http://localhost:8000/api/v1/auth/signup', {
+        const res = await fetch(API_ENDPOINTS.AUTH.SIGNUP, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, password, full_name: name })
@@ -85,7 +86,7 @@ export default function AuthPage() {
         const formData = new URLSearchParams();
         formData.append('username', email);
         formData.append('password', password);
-        const loginRes = await fetch('http://localhost:8000/api/v1/auth/login', {
+        const loginRes = await fetch(API_ENDPOINTS.AUTH.LOGIN, {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: formData.toString()
