@@ -15,9 +15,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="app-shell">
-      <Sidebar />
-      <div
+    <div className="app-shell relative">
+      {/* Translucent overlay to dim the active 3D background behind content */}
+      <div className="fixed inset-0 bg-slate-950/45 backdrop-blur-[2px] pointer-events-none z-0" />
+      
+      <div className="relative z-10 flex w-full h-full">
+        <Sidebar />
+        <div
         className="app-main"
         style={{
           marginLeft: sidebarWidth,
@@ -25,9 +29,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         }}
       >
         <Navbar />
-        <main className="app-content">
-          {children}
-        </main>
+          <main className="app-content relative z-10">
+            {children}
+          </main>
+        </div>
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { LayoutProvider } from "@/context/LayoutContext";
 import AppShell from "@/components/layout/AppShell";
+import CinematicGraphBackground from "@/components/layout/CinematicGraphBackground";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -41,7 +42,7 @@ export default function RootLayout({
       className={`${inter.variable} ${jetbrains.variable} dark`}
     >
       <body style={{ fontFamily: "var(--font-inter, 'Inter', sans-serif)" }}>
-        <div className="mesh-bg" />
+        <CinematicGraphBackground />
         <LayoutProvider>
           <AppShell>
             {children}

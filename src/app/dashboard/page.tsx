@@ -4,9 +4,8 @@ import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import {
-  FileText, GitBranch, AlertTriangle, Flame, Plus, Upload, Network,
-  ArrowRight, Sparkles, Clock, TrendingUp, Brain, BarChart3, Zap,
-  BookOpen, Lightbulb, Target, Activity, Layers,
+  FileText, GitBranch, AlertTriangle, Target, Plus, Network,
+  Sparkles, TrendingUp, Brain, BarChart3, Activity, Layers, Clock
 } from 'lucide-react';
 import {
   mockNotes, mockConcepts, mockWeakTopics, mockStats,
@@ -22,16 +21,28 @@ import { Line, Bar, Doughnut, Radar } from 'react-chartjs-2';
 import type { ChartOptions } from 'chart.js';
 
 /* ================================================================
+   COLOR PALETTE CONFIG FOR CHARTS
+   Restricted to Violet, Cyan, White, Deep Slate
+================================================================ */
+const COLORS = {
+  violet: '#8b5cf6',
+  cyan: '#00e5ff',
+  white: '#ffffff',
+  slate: '#1e293b',
+  slateDark: '#0f172a',
+};
+
+/* ================================================================
    SPARKLINE — tiny line chart inside stat cards
 ================================================================ */
 function Sparkline({ data, color }: { data: number[]; color: string }) {
   return (
-    <div className="sparkline-wrap">
+    <div className="sparkline-wrap h-10 w-full mt-2 opacity-60">
       <Line
         data={{
           labels: data.map((_, i) => i),
           datasets: [{
-            data,
+            data: data as any,
             borderColor: color,
             borderWidth: 2,
             pointRadius: 0,
@@ -69,22 +80,21 @@ function StatCard({ icon: Icon, label, value, change, color, gradient, delay, sp
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay }}
-      className="stat-card-enhanced group"
-      style={{ ['--card-accent' as string]: gradient, ['--card-glow' as string]: `${color}30` }}
+      className="skeuo-panel p-6 flex flex-col justify-between"
     >
-      <div className="absolute top-0 left-0 right-0 h-[2px] opacity-70" style={{ background: gradient }} />
-      <div className="card-accent" style={{ background: color }} />
-      <div className="flex items-center justify-between mb-3">
-        <div className="w-11 h-11 rounded-[14px] flex items-center justify-center transition-transform group-hover:scale-110 group-hover:rotate-[-3deg]"
-          style={{ background: `${color}14`, border: `1px solid ${color}25` }}>
-          <Icon size={20} style={{ color }} />
+      <div className="flex items-center justify-between mb-4">
+        <div className="w-12 h-12 rounded-xl flex items-center justify-center border border-white/5"
+          style={{ background: 'rgba(255,255,255,0.03)' }}>
+          <Icon size={24} style={{ color }} />
         </div>
-        <span className="text-xs font-semibold flex items-center gap-1" style={{ color }}>
-          <TrendingUp size={12} /> {change}
+        <span className="text-sm font-semibold flex items-center gap-1" style={{ color }}>
+          <TrendingUp size={14} /> {change}
         </span>
       </div>
-      <div className="text-3xl font-black text-white mb-0.5 tracking-tight">{value}</div>
-      <div className="text-sm text-slate-500 mb-3">{label}</div>
+      <div>
+        <div className="text-4xl font-black text-white tracking-tight">{value}</div>
+        <div className="text-sm text-slate-400 mt-1">{label}</div>
+      </div>
       <Sparkline data={sparkData} color={color} />
     </motion.div>
   );
@@ -96,43 +106,36 @@ function StatCard({ icon: Icon, label, value, change, color, gradient, delay, sp
 function StudyHeatmap() {
   const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
   const intensityColors = [
-    'rgba(139,92,246,0.04)',
-    'rgba(139,92,246,0.15)',
-    'rgba(139,92,246,0.35)',
-    'rgba(139,92,246,0.55)',
-    'rgba(139,92,246,0.8)',
+    'rgba(139,92,246,0.05)',
+    'rgba(139,92,246,0.2)',
+    'rgba(139,92,246,0.5)',
+    'rgba(0,229,255,0.7)',
+    'rgba(0,229,255,1)',
   ];
 
   return (
-    <div>
-      <div className="flex gap-1 mb-2 pl-6">
+    <div className="w-full">
+      <div className="flex gap-2 mb-3 pl-8">
         {days.map((d, i) => (
-          <div key={i} className="flex-1 text-center text-[10px] text-slate-600 font-medium">{d}</div>
+          <div key={i} className="flex-1 text-center text-xs text-slate-500 font-medium">{d}</div>
         ))}
       </div>
       {[0, 1, 2, 3].map((week) => (
-        <div key={week} className="flex gap-1 mb-1 items-center">
-          <span className="text-[10px] text-slate-600 w-5 text-right font-mono">W{week + 1}</span>
+        <div key={week} className="flex gap-2 mb-2 items-center">
+          <span className="text-xs text-slate-500 w-6 text-right font-mono">W{week + 1}</span>
           {mockStudyHeatmap.slice(week * 7, (week + 1) * 7).map((intensity, day) => (
             <motion.div
               key={day}
               initial={{ scale: 0, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.5 + (week * 7 + day) * 0.03, duration: 0.3 }}
-              className="heatmap-cell flex-1 aspect-square rounded-[4px] cursor-pointer transition-all hover:scale-110 hover:ring-1 hover:ring-violet-400/40"
+              className="flex-1 aspect-square rounded-md cursor-pointer transition-all hover:scale-110 hover:ring-1 hover:ring-cyan-400/40"
               style={{ background: intensityColors[intensity] }}
               title={`Week ${week + 1}, ${days[day]}: ${intensity} sessions`}
             />
           ))}
         </div>
       ))}
-      <div className="flex items-center justify-end gap-1 mt-2">
-        <span className="text-[10px] text-slate-600">Less</span>
-        {intensityColors.map((c, i) => (
-          <div key={i} className="w-3 h-3 rounded-[2px]" style={{ background: c }} />
-        ))}
-        <span className="text-[10px] text-slate-600">More</span>
-      </div>
     </div>
   );
 }
@@ -152,180 +155,36 @@ export default function DashboardPage() {
     setGreeting(h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening');
   }, []);
 
-  // Mastery by category for the radar chart
-  const categoryMastery = Object.entries(CATEGORIES).map(([key, val]) => {
-    const concepts = mockConcepts.filter(c => c.category === key);
-    return {
-      label: val.label,
-      mastery: concepts.length > 0
-        ? Math.round(concepts.reduce((a, c) => a + c.mastery, 0) / concepts.length)
-        : 0,
-      color: val.color,
-    };
-  });
+  // Use only the 4 colors for charts.
+  const chartPalette = [COLORS.violet, COLORS.cyan, '#c084fc', '#22d3ee', '#4f46e5'];
 
-  // ——— Weekly Activity Bar Chart ———
-  const barChartData = {
-    labels: mockWeeklyActivity.labels,
-    datasets: [
-      {
-        label: 'Notes',
-        data: mockWeeklyActivity.notes,
-        backgroundColor: 'rgba(139,92,246,0.6)',
-        hoverBackgroundColor: 'rgba(139,92,246,0.85)',
-        borderRadius: 8,
-        borderSkipped: false,
-        barPercentage: 0.6,
-        categoryPercentage: 0.7,
-      },
-      {
-        label: 'Concepts',
-        data: mockWeeklyActivity.concepts,
-        backgroundColor: 'rgba(0,229,255,0.5)',
-        hoverBackgroundColor: 'rgba(0,229,255,0.8)',
-        borderRadius: 8,
-        borderSkipped: false,
-        barPercentage: 0.6,
-        categoryPercentage: 0.7,
-      },
-    ],
-  };
-  const barChartOptions: ChartOptions<'bar'> = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        display: true,
-        position: 'top' as const,
-        align: 'end' as const,
-        labels: {
-          usePointStyle: true,
-          pointStyle: 'circle',
-          boxWidth: 6,
-          padding: 16,
-          font: { size: 11, family: "'Outfit', sans-serif" },
-        },
-      },
-    },
-    scales: {
-      x: {
-        grid: { display: false },
-        ticks: { font: { size: 11 } },
-      },
-      y: {
-        grid: { color: 'rgba(139,92,246,0.06)' },
-        ticks: { font: { size: 11 }, stepSize: 5 },
-        border: { display: false },
-      },
-    },
-    animation: {
-      duration: 1000,
-      easing: 'easeOutQuart',
-    },
-  };
-
-  // ——— Radar Chart ———
-  const radarChartData = {
-    labels: categoryMastery.map(c => c.label),
-    datasets: [{
-      label: 'Mastery',
-      data: categoryMastery.map(c => c.mastery),
-      borderColor: 'rgba(139,92,246,0.8)',
-      backgroundColor: 'rgba(139,92,246,0.15)',
-      borderWidth: 2,
-      pointBackgroundColor: categoryMastery.map(c => c.color),
-      pointBorderColor: categoryMastery.map(c => c.color),
-      pointRadius: 5,
-      pointHoverRadius: 8,
-    }],
-  };
-  const radarChartOptions: ChartOptions<'radar'> = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: { display: false },
-    },
-    scales: {
-      r: {
-        angleLines: { color: 'rgba(139,92,246,0.1)' },
-        grid: { color: 'rgba(139,92,246,0.08)' },
-        pointLabels: {
-          font: { size: 11, family: "'Outfit', sans-serif" },
-          color: '#7b8caa',
-        },
-        ticks: {
-          display: false,
-          stepSize: 25,
-        },
-        suggestedMin: 0,
-        suggestedMax: 100,
-      },
-    },
-    animation: {
-      duration: 1200,
-      easing: 'easeOutQuart',
-    },
-  };
-
-  // ——— Doughnut Chart ———
-  const doughnutData = {
-    labels: mockCategoryDistribution.map(c => c.label),
-    datasets: [{
-      data: mockCategoryDistribution.map(c => c.count),
-      backgroundColor: mockCategoryDistribution.map(c => `${c.color}cc`),
-      hoverBackgroundColor: mockCategoryDistribution.map(c => c.color),
-      borderColor: 'rgba(6,9,22,0.9)',
-      borderWidth: 3,
-      borderRadius: 4,
-    }],
-  };
-  const doughnutOptions: ChartOptions<'doughnut'> = {
-    responsive: true,
-    maintainAspectRatio: false,
-    cutout: '70%',
-    plugins: {
-      legend: { display: false },
-    },
-    animation: {
-      duration: 1400,
-      easing: 'easeOutQuart',
-    },
-  };
-
-  // ——— Progressive Line Chart ———
+  // ——— Mastery Progression (Line Chart) ———
   const progressiveAnimation = createProgressiveAnimation(mockMasteryHistory.labels.length, 2000);
   const lineChartData = {
     labels: mockMasteryHistory.labels,
     datasets: [
       {
-        label: 'Overall',
+        label: 'Overall Mastery',
         data: mockMasteryHistory.overall,
-        borderColor: '#8b5cf6',
-        backgroundColor: 'rgba(139,92,246,0.08)',
-        borderWidth: 2.5,
-        pointRadius: 0,
+        borderColor: COLORS.violet,
+        backgroundColor: 'rgba(139,92,246,0.1)',
+        borderWidth: 3,
+        pointRadius: 4,
+        pointBackgroundColor: COLORS.violet,
         tension: 0.4,
         fill: true,
       },
       {
-        label: 'ML Topics',
+        label: 'Core ML Concepts',
         data: mockMasteryHistory.ml,
-        borderColor: '#00e5ff',
-        backgroundColor: 'rgba(0,229,255,0.06)',
+        borderColor: COLORS.cyan,
+        backgroundColor: 'transparent',
         borderWidth: 2,
-        pointRadius: 0,
+        borderDash: [5, 5],
+        pointRadius: 3,
+        pointBackgroundColor: COLORS.cyan,
         tension: 0.4,
-        fill: true,
-      },
-      {
-        label: 'NLP Topics',
-        data: mockMasteryHistory.nlp,
-        borderColor: '#d946ef',
-        backgroundColor: 'rgba(217,70,239,0.06)',
-        borderWidth: 2,
-        pointRadius: 0,
-        tension: 0.4,
-        fill: true,
+        fill: false,
       },
     ],
   };
@@ -336,315 +195,320 @@ export default function DashboardPage() {
     interaction: { intersect: false, mode: 'index' },
     plugins: {
       legend: {
-        display: true,
-        position: 'top' as const,
-        align: 'end' as const,
-        labels: {
-          usePointStyle: true,
-          pointStyle: 'circle',
-          boxWidth: 6,
-          padding: 16,
-          font: { size: 11, family: "'Outfit', sans-serif" },
-        },
+        labels: { color: COLORS.white, font: { family: "'Outfit', sans-serif" } }
       },
     },
     scales: {
-      x: {
-        grid: { display: false },
-        ticks: { font: { size: 10 } },
+      x: { grid: { display: false }, ticks: { color: COLORS.slate } },
+      y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: COLORS.white, callback: (val) => `${val}%` }, min: 20, max: 100 },
+    },
+  };
+
+  // ——— Weekly Activity (Bar Chart) ———
+  const barChartData = {
+    labels: mockWeeklyActivity.labels,
+    datasets: [
+      {
+        label: 'Notes Created',
+        data: mockWeeklyActivity.notes,
+        backgroundColor: 'rgba(139,92,246,0.8)',
+        hoverBackgroundColor: COLORS.violet,
+        borderRadius: 8,
       },
-      y: {
-        grid: { color: 'rgba(139,92,246,0.06)' },
-        ticks: { font: { size: 11 }, callback: (val) => `${val}%` },
-        border: { display: false },
-        min: 20,
-        max: 100,
+      {
+        label: 'Concepts Linked',
+        data: mockWeeklyActivity.concepts,
+        backgroundColor: 'rgba(0,229,255,0.8)',
+        hoverBackgroundColor: COLORS.cyan,
+        borderRadius: 8,
+      },
+    ],
+  };
+  const barChartOptions: ChartOptions<'bar'> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { labels: { color: COLORS.white } }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: COLORS.white } },
+      y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: COLORS.white } },
+    },
+  };
+
+  // ——— Mastery Radar ———
+  const categoryMastery = Object.entries(CATEGORIES).map(([key, val], idx) => {
+    const concepts = mockConcepts.filter(c => c.category === key);
+    return {
+      label: val.label,
+      mastery: concepts.length > 0
+        ? Math.round(concepts.reduce((a, c) => a + c.mastery, 0) / concepts.length)
+        : 0,
+      color: chartPalette[idx % chartPalette.length],
+    };
+  });
+  const radarChartData = {
+    labels: categoryMastery.map(c => c.label),
+    datasets: [{
+      label: 'Mastery',
+      data: categoryMastery.map(c => c.mastery),
+      borderColor: COLORS.cyan,
+      backgroundColor: 'rgba(0,229,255,0.1)',
+      borderWidth: 2,
+      pointBackgroundColor: COLORS.violet,
+    }],
+  };
+  const radarChartOptions: ChartOptions<'radar'> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      r: {
+        angleLines: { color: 'rgba(255,255,255,0.1)' },
+        grid: { color: 'rgba(255,255,255,0.05)' },
+        pointLabels: { color: COLORS.white },
+        ticks: { display: false },
+        suggestedMin: 0, suggestedMax: 100,
       },
     },
   };
 
+  // ——— Doughnut Chart ———
+  const doughnutData = {
+    labels: mockCategoryDistribution.map(c => c.label),
+    datasets: [{
+      data: mockCategoryDistribution.map(c => c.count),
+      backgroundColor: mockCategoryDistribution.map((_, i) => chartPalette[i % chartPalette.length]),
+      borderColor: 'rgba(0,0,0,0.5)',
+      borderWidth: 2,
+    }],
+  };
+  const doughnutOptions: ChartOptions<'doughnut'> = {
+    responsive: true, maintainAspectRatio: false, cutout: '75%',
+    plugins: { legend: { display: false } },
+  };
+
+
   return (
-    <div style={{ maxWidth: '1280px', marginLeft: 'auto', marginRight: 'auto' }}>
+    <div className="w-full max-w-[1200px] mx-auto px-4 pb-20 relative z-10">
+      
       {/* ===== HEADER ===== */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-        <div className="flex items-center justify-between flex-wrap gap-4">
-          <div>
-            <h1 className="text-3xl font-black text-white" style={{ fontFamily: 'Outfit, sans-serif' }}>
-              {greeting}, Scholar 👋
-            </h1>
-            <p className="text-slate-400 mt-1">Here&apos;s your learning progress at a glance.</p>
+      <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} className="mb-12 mt-8 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div>
+          <h1 className="text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-cyan-300">
+            {greeting}, Scholar
+          </h1>
+          <p className="text-slate-400 mt-2 text-lg">System analytics online. Visualizing cognitive clusters.</p>
+        </div>
+        <div className="flex gap-4">
+          <Link href="/editor" className="skeuo-button px-6 py-3 flex items-center gap-2 font-bold !rounded-xl">
+            <Plus size={18} className="text-cyan-400" /> New Memory Node
+          </Link>
+          <Link href="/graph" className="skeuo-panel border border-violet-500/30 hover:border-violet-400/50 transition-colors px-6 py-3 flex items-center gap-2 font-bold rounded-xl text-white">
+            <Network size={18} className="text-violet-400" /> Neural Nav
+          </Link>
+        </div>
+      </motion.div>
+
+      {/* ===== ROW 1: STAT CARDS (Keep row, but spacious) ===== */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
+        <StatCard icon={FileText} label="Total Extracted Nodes" value={String(noteCount)} change="+12"
+          color={COLORS.cyan} gradient="" delay={0.1} sparkData={mockSparklines.notes} />
+        <StatCard icon={Network} label="Neural Links" value={String(conceptCount)} change="+45"
+          color={COLORS.violet} gradient="" delay={0.2} sparkData={mockSparklines.concepts} />
+        <StatCard icon={Target} label="Cognitive Mastery" value={`${masteryCount}%`} change="+4%"
+          color={COLORS.cyan} gradient="" delay={0.3} sparkData={mockSparklines.mastery} />
+        <StatCard icon={Activity} label="Uptime Streak" value="12 Cycles" change="Best: 15"
+          color={COLORS.violet} gradient="" delay={0.4} sparkData={mockSparklines.streak} />
+      </div>
+
+      {/* ===== SECTION 2: MASTERY PROGRESSION ===== */}
+      <motion.div 
+        initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-100px' }}
+        className="skeuo-panel p-8 mb-20 w-full"
+      >
+        <div className="flex items-center gap-3 mb-8">
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-cyan-500/10 border border-cyan-500/20">
+            <TrendingUp size={24} className="text-cyan-400" />
           </div>
-          <div className="flex items-center gap-3">
-            <Link href="/editor" className="btn-primary flex items-center gap-2 text-sm !px-5 !py-2.5 !rounded-xl">
-              <Plus size={16} /> New Note
-            </Link>
-            <Link href="/graph" className="btn-neon flex items-center gap-2 text-sm !px-5 !py-2.5 !rounded-xl">
-              <Network size={16} /> View Graph
-            </Link>
+          <div>
+            <h2 className="text-2xl font-black text-white tracking-widest uppercase">Mastery Progression</h2>
+            <p className="text-slate-400 text-sm mt-1">Longitudinal tracking of concept assimilation across the network.</p>
+          </div>
+        </div>
+        <div className="w-full h-[450px]">
+          <Line data={lineChartData} options={lineChartOptions} />
+        </div>
+      </motion.div>
+
+      {/* ===== SECTION 3: WEEKLY ACTIVITY ===== */}
+      <motion.div 
+        initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-100px' }}
+        className="skeuo-panel p-8 mb-20 w-full"
+      >
+        <div className="flex items-center gap-3 mb-8">
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-violet-500/10 border border-violet-500/20">
+            <BarChart3 size={24} className="text-violet-400" />
+          </div>
+          <div>
+            <h2 className="text-2xl font-black text-white tracking-widest uppercase">Input Volume</h2>
+            <p className="text-slate-400 text-sm mt-1">Daily analysis of nodes created and connections successfully linked.</p>
+          </div>
+        </div>
+        <div className="w-full h-[400px]">
+          <Bar ref={barChartRef} data={barChartData} options={barChartOptions} />
+        </div>
+      </motion.div>
+
+      {/* ===== SECTION 4: DOMAIN DISTRIBUTION & RADAR ===== */}
+      <motion.div 
+        initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-100px' }}
+        className="skeuo-panel p-8 mb-20 w-full flex flex-col lg:flex-row gap-12 items-center"
+      >
+        {/* Radar */}
+        <div className="w-full lg:w-1/2 flex flex-col items-center">
+          <div className="flex items-center gap-3 mb-8 self-start">
+            <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-cyan-500/10 border border-cyan-500/20">
+              <Brain size={24} className="text-cyan-400" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-black text-white tracking-widest uppercase">Domain Vector</h2>
+              <p className="text-slate-400 text-sm mt-1">Multi-dimensional skill tracking.</p>
+            </div>
+          </div>
+          <div className="w-full max-w-[400px] aspect-square">
+            <Radar data={radarChartData} options={radarChartOptions} />
+          </div>
+        </div>
+
+        <div className="w-[1px] h-[300px] bg-white/5 hidden lg:block"></div>
+
+        {/* Doughnut */}
+        <div className="w-full lg:w-1/2 flex flex-col items-center">
+          <div className="flex items-center gap-3 mb-8 self-start">
+            <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-violet-500/10 border border-violet-500/20">
+              <Layers size={24} className="text-violet-400" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-black text-white tracking-widest uppercase">Entity Weight</h2>
+              <p className="text-slate-400 text-sm mt-1">Memory allocation by category.</p>
+            </div>
+          </div>
+          <div className="relative w-full max-w-[300px] aspect-square">
+            <Doughnut data={doughnutData} options={doughnutOptions} />
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div className="text-center">
+                <div className="text-4xl font-black text-white dropshadow-glow">{mockStats.totalConcepts}</div>
+                <div className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Entities</div>
+              </div>
+            </div>
           </div>
         </div>
       </motion.div>
 
-      {/* ===== ROW 1: STAT CARDS WITH SPARKLINES ===== */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <StatCard icon={FileText} label="Total Notes" value={String(noteCount)} change="+5 this week"
-          color="#a855f7" gradient="linear-gradient(135deg,#8b5cf6,#a855f7)" delay={0.1} sparkData={mockSparklines.notes} />
-        <StatCard icon={GitBranch} label="Concepts Linked" value={String(conceptCount)} change="+28 linked"
-          color="#00e5ff" gradient="linear-gradient(135deg,#06b6d4,#00e5ff)" delay={0.15} sparkData={mockSparklines.concepts} />
-        <StatCard icon={Target} label="Avg Mastery" value={`${masteryCount}%`} change="+3% vs last week"
-          color="#10b981" gradient="linear-gradient(135deg,#059669,#34d399)" delay={0.2} sparkData={mockSparklines.mastery} />
-        <StatCard icon={Flame} label="Study Streak" value="12 days" change="Best: 15 days"
-          color="#d946ef" gradient="linear-gradient(135deg,#a21caf,#d946ef)" delay={0.25} sparkData={mockSparklines.streak} />
-      </div>
-
-      {/* ===== ROW 2: WEEKLY ACTIVITY + MASTERY RADAR ===== */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        {/* Weekly Activity Bar */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
-          className="dashboard-chart-card">
-          <div className="absolute top-0 left-0 right-0 h-[2px] opacity-70"
-            style={{ background: 'linear-gradient(135deg, #8b5cf6, #00e5ff)' }} />
-          <div className="flex items-center gap-2 mb-5">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-              style={{ background: 'rgba(139,92,246,0.12)', border: '1px solid rgba(139,92,246,0.2)' }}>
-              <BarChart3 size={16} className="text-violet-400" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-white">Weekly Activity</h3>
-              <p className="text-[11px] text-slate-500">Notes & concepts this week</p>
-            </div>
+      {/* ===== SECTION 5: STUDY HEATMAP ===== */}
+      <motion.div 
+        initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-100px' }}
+        className="skeuo-panel p-8 mb-20 w-full"
+      >
+        <div className="flex items-center gap-3 mb-8">
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-cyan-500/10 border border-cyan-500/20">
+            <Activity size={24} className="text-cyan-400" />
           </div>
-          <div style={{ height: 240 }}>
-            <Bar ref={barChartRef} data={barChartData} options={barChartOptions} />
+          <div>
+            <h2 className="text-2xl font-black text-white tracking-widest uppercase">System Interaction Density</h2>
+            <p className="text-slate-400 text-sm mt-1">Frequency of platform utilization over the last 28 cycles.</p>
           </div>
-        </motion.div>
-
-        {/* Mastery Radar */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}
-          className="dashboard-chart-card">
-          <div className="absolute top-0 left-0 right-0 h-[2px] opacity-70"
-            style={{ background: 'linear-gradient(135deg, #d946ef, #00e5ff)' }} />
-          <div className="flex items-center gap-2 mb-5">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-              style={{ background: 'rgba(217,70,239,0.12)', border: '1px solid rgba(217,70,239,0.2)' }}>
-              <Brain size={16} className="text-fuchsia-400" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-white">Mastery by Category</h3>
-              <p className="text-[11px] text-slate-500">Skill levels across domains</p>
-            </div>
-          </div>
-          <div style={{ height: 240 }}>
-            <Radar data={radarChartData} options={radarChartOptions} />
-          </div>
-        </motion.div>
-      </div>
-
-      {/* ===== ROW 3: DOUGHNUT + HEATMAP + PROGRESSIVE LINE ===== */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        {/* Concept Distribution Doughnut */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
-          className="dashboard-chart-card">
-          <div className="absolute top-0 left-0 right-0 h-[2px] opacity-70"
-            style={{ background: 'linear-gradient(135deg, #a855f7, #d946ef)' }} />
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-              style={{ background: 'rgba(168,85,247,0.12)', border: '1px solid rgba(168,85,247,0.2)' }}>
-              <Layers size={16} className="text-violet-400" />
-            </div>
-            <h3 className="text-sm font-bold text-white">Concept Distribution</h3>
-          </div>
-          <div className="relative" style={{ height: 180 }}>
-            <Doughnut data={doughnutData} options={doughnutOptions} />
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="text-center">
-                <div className="text-2xl font-black text-white">{mockStats.totalConcepts}</div>
-                <div className="text-[10px] text-slate-500 font-medium">Total</div>
-              </div>
-            </div>
-          </div>
-          {/* Legend */}
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 mt-4">
-            {mockCategoryDistribution.map((c) => (
-              <div key={c.category} className="flex items-center gap-1.5">
-                <div className="w-2 h-2 rounded-full shrink-0" style={{ background: c.color }} />
-                <span className="text-[10px] text-slate-400 truncate">{c.label}</span>
-                <span className="text-[10px] font-bold ml-auto" style={{ color: c.color }}>{c.count}</span>
-              </div>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* Study Heatmap */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}
-          className="dashboard-chart-card">
-          <div className="absolute top-0 left-0 right-0 h-[2px] opacity-70"
-            style={{ background: 'linear-gradient(135deg, #3b82f6, #00e5ff)' }} />
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-              style={{ background: 'rgba(59,130,246,0.12)', border: '1px solid rgba(59,130,246,0.2)' }}>
-              <Activity size={16} className="text-blue-400" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-white">Study Activity</h3>
-              <p className="text-[11px] text-slate-500">Sessions across 4 weeks</p>
-            </div>
-          </div>
+        </div>
+        <div className="max-w-[700px] mx-auto">
           <StudyHeatmap />
-        </motion.div>
+        </div>
+      </motion.div>
 
-        {/* Learning Progress — Progressive Line */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}
-          className="dashboard-chart-card">
-          <div className="absolute top-0 left-0 right-0 h-[2px] opacity-70"
-            style={{ background: 'linear-gradient(135deg, #10b981, #00e5ff)' }} />
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-              style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.2)' }}>
-              <TrendingUp size={16} className="text-emerald-400" />
+      {/* ===== SECTION 6: AI INSIGHTS & FRAGMENTED KNOWLEDGE (formerly Weak Topics) ===== */}
+      <motion.div 
+        initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-100px' }}
+        className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-20"
+      >
+        {/* Fragmented Knowledge */}
+        <div className="skeuo-panel p-8 w-full flex flex-col h-full">
+          <div className="flex items-center gap-3 mb-8">
+            <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-violet-500/10 border border-violet-500/20">
+              <AlertTriangle size={24} className="text-violet-400" />
             </div>
-            <h3 className="text-sm font-bold text-white">Mastery Progression</h3>
-          </div>
-          <div style={{ height: 200 }}>
-            <Line data={lineChartData} options={lineChartOptions} />
-          </div>
-        </motion.div>
-      </div>
-
-      {/* ===== ROW 4: RECENT NOTES + AI INSIGHTS + WEAK TOPICS ===== */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Recent Notes */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }}
-          className="dashboard-chart-card lg:col-span-1">
-          <div className="absolute top-0 left-0 right-0 h-[2px] opacity-70"
-            style={{ background: 'linear-gradient(135deg, #8b5cf6, #a855f7)' }} />
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-                style={{ background: 'rgba(139,92,246,0.12)', border: '1px solid rgba(139,92,246,0.2)' }}>
-                <Clock size={16} className="text-violet-400" />
-              </div>
-              <h3 className="text-sm font-bold text-white">Recent Notes</h3>
-            </div>
-            <Link href="/editor" className="text-xs text-violet-400 hover:text-violet-300 transition-colors flex items-center gap-1">
-              View all <ArrowRight size={12} />
-            </Link>
-          </div>
-          <div className="space-y-2.5">
-            {mockNotes.slice(0, 5).map((note, i) => {
-              const catColor = (CATEGORIES as Record<string, { color: string }>)[note.category]?.color || '#8b5cf6';
-              return (
-                <motion.div key={note.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.6 + i * 0.06 }}
-                  className="flex items-center gap-3 p-2.5 rounded-xl cursor-pointer group hover:bg-white/[0.03] transition-colors">
-                  <div className="w-1 h-8 rounded-full shrink-0" style={{ background: catColor }} />
-                  <div className="min-w-0 flex-1">
-                    <h4 className="text-[13px] font-semibold text-white truncate group-hover:text-violet-200 transition-colors">{note.title}</h4>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-[10px] px-1.5 py-0.5 rounded-md"
-                        style={{ background: `${catColor}12`, color: catColor, border: `1px solid ${catColor}25` }}>
-                        {(CATEGORIES as Record<string, { label: string }>)[note.category]?.label}
-                      </span>
-                      <span className="text-[10px] text-slate-600">
-                        {new Date(note.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                      </span>
-                    </div>
-                  </div>
-                  <ArrowRight size={14} className="text-slate-700 group-hover:text-white transition-colors shrink-0" />
-                </motion.div>
-              );
-            })}
-          </div>
-        </motion.div>
-
-        {/* AI Insights */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
-          className="dashboard-chart-card">
-          <div className="absolute top-0 left-0 right-0 h-[2px] opacity-70"
-            style={{ background: 'linear-gradient(135deg, #8b5cf6, #00e5ff)' }} />
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-              style={{ background: 'rgba(139,92,246,0.12)', border: '1px solid rgba(139,92,246,0.2)' }}>
-              <Sparkles size={16} className="text-violet-400" />
-            </div>
-            <h3 className="text-sm font-bold text-white">AI Insights</h3>
-          </div>
-          <div className="space-y-3">
-            <div className="glass-subtle p-3" style={{ borderRadius: 'var(--r-md)' }}>
-              <div className="flex items-center gap-1.5 mb-1">
-                <GitBranch size={11} className="text-cyan-400" />
-                <span className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Suggested Connection</span>
-              </div>
-              <p className="text-sm text-white font-medium">&quot;Backpropagation&quot; → &quot;Gradient Descent&quot;</p>
-              <p className="text-xs text-emerald-400 mt-1">Both share optimization principles</p>
-            </div>
-            <div className="glass-subtle p-3" style={{ borderRadius: 'var(--r-md)' }}>
-              <div className="flex items-center gap-1.5 mb-1">
-                <AlertTriangle size={11} className="text-amber-400" />
-                <span className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Knowledge Gap</span>
-              </div>
-              <p className="text-sm text-white font-medium">You haven&apos;t explored &quot;Regularization&quot; yet</p>
-              <p className="text-xs text-amber-400 mt-1">Related to 4 existing concepts</p>
-            </div>
-            <div className="glass-subtle p-3" style={{ borderRadius: 'var(--r-md)' }}>
-              <div className="flex items-center gap-1.5 mb-1">
-                <Lightbulb size={11} className="text-yellow-400" />
-                <span className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Study Tip</span>
-              </div>
-              <p className="text-sm text-white font-medium">Review NLP concepts this week</p>
-              <p className="text-xs text-cyan-400 mt-1">Your weakest area at 62% mastery</p>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-slate-500 pt-1">
-              <div className="ai-thinking"><span /><span /><span /></div>
-              AI is analyzing your latest notes...
+            <div>
+              <h2 className="text-xl font-black text-white tracking-widest uppercase">Fragmented Nodes</h2>
+              <p className="text-slate-400 text-sm mt-1">Areas requiring immediate cognitive reinforcement.</p>
             </div>
           </div>
-        </motion.div>
-
-        {/* Weak Topics */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 }}
-          className="dashboard-chart-card">
-          <div className="absolute top-0 left-0 right-0 h-[2px] opacity-70"
-            style={{ background: 'linear-gradient(135deg, #f59e0b, #f43f5e)' }} />
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-                style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.2)' }}>
-                <Target size={16} className="text-amber-400" />
-              </div>
-              <h3 className="text-sm font-bold text-white">Weak Topics</h3>
-            </div>
-            <Link href="/flashcards" className="text-xs text-amber-400 hover:text-amber-300 transition-colors flex items-center gap-1">
-              Practice <ArrowRight size={12} />
-            </Link>
-          </div>
-          <div className="space-y-4">
+          
+          <div className="space-y-6 flex-1">
             {mockWeakTopics.map((topic, i) => {
-              const barColors = ['#f43f5e', '#f59e0b', '#a855f7', '#00e5ff'];
-              const c = barColors[i % 4];
+              const c = i % 2 === 0 ? COLORS.violet : COLORS.cyan;
               return (
-                <motion.div key={i} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.7 + i * 0.06 }}>
-                  <div className="flex justify-between items-center mb-1.5">
-                    <span className="text-sm font-semibold text-white">{topic.name}</span>
-                    <span className="text-xs font-black" style={{ color: c }}>{topic.mastery}%</span>
+                <div key={i}>
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="text-lg font-bold text-white tracking-tight">{topic.name}</span>
+                    <span className="text-sm font-black" style={{ color: c }}>{topic.mastery}% Integrity</span>
                   </div>
-                  <div className="h-2 rounded-full mb-1" style={{ background: 'rgba(255,255,255,0.04)' }}>
+                  <div className="h-3 rounded-full mb-2 bg-slate-800/50 border border-white/5 overflow-hidden">
                     <motion.div
                       className="h-full rounded-full"
                       initial={{ width: 0 }}
-                      animate={{ width: `${topic.mastery}%` }}
-                      transition={{ duration: 1, delay: 0.8 + i * 0.1, ease: 'easeOut' }}
-                      style={{ background: c, boxShadow: `0 0 8px ${c}40` }}
+                      whileInView={{ width: `${topic.mastery}%` }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 1.5, delay: 0.2, ease: 'easeOut' }}
+                      style={{ background: c, boxShadow: `0 0 12px ${c}80` }}
                     />
                   </div>
-                  <p className="text-[11px] text-slate-600">{topic.suggestion}</p>
-                </motion.div>
+                  <p className="text-xs text-slate-500 font-mono">{topic.suggestion}</p>
+                </div>
               );
             })}
           </div>
-        </motion.div>
-      </div>
+          <div className="mt-8 pt-6 border-t border-white/5">
+            <Link href="/flashcards" className="skeuo-button w-full py-4 rounded-xl font-bold flex justify-center items-center gap-2">
+              Run Strengthening Protocol <Target size={18} className="text-cyan-400"/>
+            </Link>
+          </div>
+        </div>
+
+        {/* AI Insight Terminal */}
+        <div className="skeuo-panel p-8 w-full flex flex-col h-full relative overflow-hidden">
+          {/* Decorative background grid */}
+          <div className="absolute inset-0 bg-[url('/img/grid.svg')] opacity-5 pointer-events-none"></div>
+
+          <div className="flex items-center gap-3 mb-8 relative z-10">
+            <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-cyan-500/10 border border-cyan-500/20">
+              <Sparkles size={24} className="text-cyan-400" />
+            </div>
+            <div>
+              <h2 className="text-xl font-black text-white tracking-widest uppercase">System Intelligence</h2>
+              <p className="text-slate-400 text-sm mt-1">Autonomous analysis of your knowledge graph.</p>
+            </div>
+          </div>
+
+          <div className="space-y-4 relative z-10 flex-1">
+            <div className="bg-slate-900/60 border border-white/5 p-5 rounded-2xl shadow-inner">
+              <div className="flex items-center gap-2 mb-2">
+                <GitBranch size={14} className="text-cyan-400" />
+                <span className="text-xs text-slate-400 tracking-widest font-bold uppercase">Optimal Link Detected</span>
+              </div>
+              <p className="text-lg text-white font-medium">&quot;Backpropagation&quot; ⇄ &quot;Gradient Descent&quot;</p>
+              <p className="text-sm text-cyan-500 mt-2">Correlation probability: 98.4%</p>
+            </div>
+
+            <div className="bg-slate-900/60 border border-white/5 p-5 rounded-2xl shadow-inner">
+              <div className="flex items-center gap-2 mb-2">
+                <Clock size={14} className="text-violet-400" />
+                <span className="text-xs text-slate-400 tracking-widest font-bold uppercase">Decay Warning</span>
+              </div>
+              <p className="text-lg text-white font-medium">Memory of &quot;Regularization&quot; degrading.</p>
+              <p className="text-sm text-violet-400 mt-2">Last accessed 14 cycles ago.</p>
+            </div>
+          </div>
+        </div>
+      </motion.div>
     </div>
   );
 }

@@ -36,7 +36,7 @@ export default function Navbar() {
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
-        className="navbar-inner"
+        className="navbar-inner pointer-events-auto relative z-50"
       >
         <div className="navbar-inner-content">
           {/* Page title area */}
@@ -80,7 +80,7 @@ export default function Navbar() {
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5, ease: 'easeOut' }}
-      className="navbar-landing"
+      className="navbar-landing pointer-events-auto relative z-50"
     >
       <div className="navbar-landing-content">
         {/* Logo */}

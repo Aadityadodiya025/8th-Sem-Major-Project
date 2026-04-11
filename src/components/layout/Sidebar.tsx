@@ -44,7 +44,7 @@ export default function Sidebar() {
       
       <div className="sidebar-inner">
         {/* Logo */}
-        <div className={`sidebar-logo ${collapsed ? 'sidebar-logo--collapsed' : ''}`}>
+        <Link href="/" className={`sidebar-logo block hover:opacity-80 transition-opacity ${collapsed ? 'sidebar-logo--collapsed' : ''}`}>
           <div className="sidebar-logo-icon">
             <div className="sidebar-logo-icon-bg">
               <Brain size={22} className="text-white" />
@@ -70,7 +70,7 @@ export default function Sidebar() {
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
+        </Link>
 
         {/* Navigation Links */}
         <nav className="sidebar-nav">

@@ -63,8 +63,8 @@ export default function AnalyticsPage() {
         {[
           { label: 'Notes Created', value: String(animatedNotes), change: '+5 this week', color: '#a855f7', gradient: 'linear-gradient(135deg,#8b5cf6,#a855f7)' },
           { label: 'Concepts Linked', value: String(animatedConcepts), change: '+28 this week', color: '#00e5ff', gradient: 'linear-gradient(135deg,#06b6d4,#00e5ff)' },
-          { label: 'Cards Reviewed', value: String(animatedCards), change: '+12 today', color: '#d946ef', gradient: 'linear-gradient(135deg,#a21caf,#d946ef)' },
-          { label: 'Avg Mastery', value: '76%', change: '+3% vs last week', color: '#10b981', gradient: 'linear-gradient(135deg,#059669,#34d399)' },
+          { label: 'Cards Reviewed', value: String(animatedCards), change: '+12 today', color: '#8b5cf6', gradient: 'linear-gradient(135deg,#7c3aed,#8b5cf6)' },
+          { label: 'Avg Mastery', value: '76%', change: '+3% vs last week', color: '#06b6d4', gradient: 'linear-gradient(135deg,#0891b2,#06b6d4)' },
         ].map((stat, i) => (
           <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.05 }}
             className="metric-card group" style={{ ['--card-accent' as string]: stat.gradient, ['--card-glow' as string]: `${stat.color}30` }}>
@@ -100,7 +100,7 @@ export default function AnalyticsPage() {
           <div className="flex justify-around">
             <CircularProgress value={76} color="#a855f7" label="Overall" />
             <CircularProgress value={85} color="#00e5ff" label="ML Topics" />
-            <CircularProgress value={62} color="#d946ef" label="NLP Topics" />
+            <CircularProgress value={62} color="#8b5cf6" label="NLP Topics" />
           </div>
         </motion.div>
 
@@ -108,11 +108,11 @@ export default function AnalyticsPage() {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}
           className="page-card">
           <div className="absolute top-0 left-0 right-0 h-[2px] opacity-60"
-            style={{ background: 'linear-gradient(135deg, #d946ef, #f59e0b)' }} />
+            style={{ background: 'linear-gradient(135deg, #a855f7, #06b6d4)' }} />
           <div className="flex items-center gap-2 mb-5">
             <div className="w-8 h-8 rounded-xl flex items-center justify-center"
-              style={{ background: 'rgba(217,70,239,0.12)', border: '1px solid rgba(217,70,239,0.2)' }}>
-              <GitBranch size={15} className="text-fuchsia-400" />
+              style={{ background: 'rgba(168,85,247,0.12)', border: '1px solid rgba(168,85,247,0.2)' }}>
+              <GitBranch size={15} className="text-violet-400" />
             </div>
             <h3 className="text-base font-bold text-white">Category Breakdown</h3>
           </div>
@@ -159,7 +159,7 @@ export default function AnalyticsPage() {
           <div className="flex items-end justify-between gap-2 h-40 px-2">
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, i) => {
               const heights = [45, 72, 58, 85, 40, 65, 50];
-              const colors = ['#a855f7', '#00e5ff', '#d946ef', '#10b981', '#f59e0b', '#3b82f6', '#f43f5e'];
+              const colors = ['#8b5cf6', '#00e5ff', '#a855f7', '#06b6d4', '#c084fc', '#22d3ee', '#4f46e5'];
               return (
                 <div key={day} className="flex flex-col items-center gap-2 flex-1">
                   <motion.div
@@ -182,17 +182,17 @@ export default function AnalyticsPage() {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}
           className="page-card">
           <div className="absolute top-0 left-0 right-0 h-[2px] opacity-60"
-            style={{ background: 'linear-gradient(135deg, #10b981, #34d399)' }} />
+            style={{ background: 'linear-gradient(135deg, #00e5ff, #8b5cf6)' }} />
           <div className="flex items-center gap-2 mb-5">
             <div className="w-8 h-8 rounded-xl flex items-center justify-center"
-              style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.2)' }}>
-              <Sparkles size={15} className="text-emerald-400" />
+              style={{ background: 'rgba(0,229,255,0.12)', border: '1px solid rgba(0,229,255,0.2)' }}>
+              <Sparkles size={15} className="text-cyan-400" />
             </div>
             <h3 className="text-base font-bold text-white">Recommended Learning Path</h3>
           </div>
           <div className="space-y-3">
             {mockConcepts.filter((c) => c.mastery >= 85).slice(0, 5).map((concept, i) => {
-              const colors = ['#10b981', '#00e5ff', '#a855f7', '#d946ef', '#f59e0b'];
+              const colors = ['#00e5ff', '#8b5cf6', '#06b6d4', '#a855f7', '#22d3ee'];
               const c = colors[i % colors.length];
               return (
                 <div key={concept.id} className="flex items-center gap-3 group cursor-pointer p-2 rounded-xl hover:bg-white/[0.02] transition-colors">

@@ -8,9 +8,9 @@
 
 :root {
   --bg-void:    #020309;
-  --bg-deep:    #04060f;
-  --bg-primary: #060a18;
-  --bg-card:    rgba(6, 9, 22, 0.92);
+  --bg-deep:    rgba(4, 6, 15, 0.4);
+  --bg-primary: rgba(6, 10, 24, 0.3);
+  --bg-card:    rgba(6, 9, 22, 0.25);
 
   --violet:   #6d28d9;
   --violet2:  #8b5cf6;
@@ -59,9 +59,9 @@
   --glow-p:  rgba(217, 70, 239, 0.5);
   --glow-l:  rgba(163, 230, 53, 0.4);
 
-  --glass-bg:     rgba(255,255,255,0.035);
-  --glass-border: rgba(139,92,246,0.18);
-  --glass-hover:  rgba(255,255,255,0.06);
+  --glass-bg:     rgba(255,255,255,0.015);
+  --glass-border: rgba(139,92,246,0.12);
+  --glass-hover:  rgba(255,255,255,0.03);
 
   --sidebar-w: 260px;
 
@@ -166,9 +166,9 @@ body {
 /* ================================================================
    APP SHELL
 ================================================================ */
-.app-shell { display: flex; min-height: 100vh; position: relative; }
-.app-main { flex: 1; min-height: 100vh; display: flex; flex-direction: column; min-width: 0; }
-.app-content { flex: 1; padding: 88px 28px 48px 28px; max-width: 100%; overflow-x: hidden; }
+.app-shell { display: flex; min-height: 100vh; position: relative; z-index: 10; pointer-events: none; }
+.app-main { flex: 1; min-height: 100vh; display: flex; flex-direction: column; min-width: 0; pointer-events: none; }
+.app-content { flex: 1; padding: 88px 28px 48px 28px; max-width: 100%; overflow-x: hidden; pointer-events: auto; }
 @media (max-width: 1024px) { .app-content { padding: 80px 16px 32px 16px; } }
 
 
@@ -179,7 +179,7 @@ body {
   position: fixed; left: 0; top: 0; bottom: 0; z-index: 40;
   display: none; flex-direction: column;
   transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  overflow: hidden;
+  overflow: hidden; pointer-events: auto;
 }
 @media (min-width: 1024px) { .sidebar-container { display: flex; } }
 
@@ -346,6 +346,61 @@ body {
   border: 1px solid rgba(139,92,246,0.22); border-radius: var(--r-lg);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
 }
+
+/* SKEUOMORPHIC GLASS */
+.skeuo-panel {
+  background: linear-gradient(145deg, rgba(30, 39, 56, 0.15) 0%, rgba(10, 15, 23, 0.25) 100%);
+  backdrop-filter: blur(12px) saturate(120%);
+  -webkit-backdrop-filter: blur(12px) saturate(120%);
+  border-radius: var(--r-xl);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top-color: rgba(255, 255, 255, 0.15);
+  border-bottom-color: rgba(0, 0, 0, 0.4);
+  box-shadow: 
+    inset 0 1px 1px rgba(255, 255, 255, 0.15),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.4),
+    0 12px 32px rgba(0, 0, 0, 0.6),
+    0 0 20px rgba(139, 92, 246, 0.12);
+  position: relative;
+  overflow: hidden;
+}
+.skeuo-panel::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at top left, rgba(255,255,255,0.06), transparent 50%);
+}
+
+.skeuo-button {
+  background: linear-gradient(135deg, rgba(20, 25, 34, 0.8), rgba(12, 16, 24, 0.9));
+  border: 1px solid rgba(255,255,255,0.08);
+  border-top-color: rgba(255,255,255,0.18);
+  border-bottom-color: rgba(0,0,0,0.6);
+  border-radius: var(--r-md);
+  color: var(--text-1);
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 
+    inset 0 1px 0 rgba(255,255,255,0.1),
+    inset 0 -2px 4px rgba(0,0,0,0.3),
+    0 4px 12px rgba(0,0,0,0.4);
+  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.skeuo-button:hover {
+  background: linear-gradient(135deg, rgba(26, 33, 44, 0.9), rgba(16, 20, 30, 1));
+  transform: translateY(-1px);
+  box-shadow: 
+    inset 0 1px 0 rgba(255,255,255,0.15),
+    inset 0 -2px 4px rgba(0,0,0,0.4),
+    0 6px 16px rgba(0,0,0,0.5),
+    0 0 12px rgba(139, 92, 246, 0.2);
+}
+.skeuo-button:active {
+  transform: translateY(1px);
+  box-shadow: 
+    inset 0 2px 4px rgba(0,0,0,0.4),
+    inset 0 -1px 0 rgba(255,255,255,0.05),
+    0 2px 4px rgba(0,0,0,0.2);
+}
+
 
 
 /* ================================================================
